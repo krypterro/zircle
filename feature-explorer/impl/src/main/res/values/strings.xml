@@ -132,6 +132,8 @@
     <string name="explorer_projects_add_project">Add Project</string>
     <string name="explorer_projects_edit_project">Edit Project</string>
     <string name="explorer_projects_count">%1$d projects</string>
+    <string name="explorer_projects_expand_server">Show projects</string>
+    <string name="explorer_projects_collapse_server">Hide projects</string>
     <string name="explorer_projects_open">Open</string>
     <string name="explorer_projects_edit">Edit</string>
     <string name="explorer_projects_delete">Delete</string>

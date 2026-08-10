@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.blacksquircle.ui.core.mvi.ViewState
 import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceType
 import com.blacksquircle.ui.feature.explorer.domain.repository.ExplorerRepository
+import com.blacksquircle.ui.feature.servers.api.interactor.ServerInteractor
 import com.blacksquircle.ui.navigation.api.Navigator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,16 +32,24 @@ internal data class EditRemoteProjectViewState(
 
 internal class EditRemoteProjectViewModel @Inject constructor(
     private val explorerRepository: ExplorerRepository,
+    private val serverInteractor: ServerInteractor,
     private val navigator: Navigator,
 ) : ViewModel() {
 
     private val _viewState = MutableStateFlow(EditRemoteProjectViewState())
     val viewState: StateFlow<EditRemoteProjectViewState> = _viewState.asStateFlow()
 
-    fun load(projectUuid: String?) {
-        if (projectUuid == null || _viewState.value.isLoading) return
+    fun load(projectUuid: String?, serverUuid: String) {
+        if (_viewState.value.isLoading) return
         viewModelScope.launch {
             _viewState.update { it.copy(isLoading = true) }
+            if (projectUuid == null) {
+                val server = serverInteractor.loadServer(serverUuid)
+                _viewState.value = EditRemoteProjectViewState(
+                    path = server.initialDir.trim().ifBlank { "/" },
+                )
+                return@launch
+            }
             val project = explorerRepository.loadWorkspace(projectUuid)
             if (project?.type != WorkspaceType.SERVER || project.uuid.startsWith("legacy-server:")) {
                 navigator.goBack()

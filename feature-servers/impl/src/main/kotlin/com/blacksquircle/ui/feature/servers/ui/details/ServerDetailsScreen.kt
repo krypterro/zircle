@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -33,7 +34,10 @@ import com.blacksquircle.ui.core.contract.MimeType
 import com.blacksquircle.ui.core.contract.rememberOpenFileContract
 import com.blacksquircle.ui.core.effect.ResultEventBus
 import com.blacksquircle.ui.core.extensions.daggerViewModel
+import com.blacksquircle.ui.core.extensions.showToast
+import com.blacksquircle.ui.core.mvi.ViewEvent
 import com.blacksquircle.ui.ds.PreviewBackground
+import com.blacksquircle.ui.ds.button.OutlinedButton
 import com.blacksquircle.ui.ds.dialog.AlertDialog
 import com.blacksquircle.ui.feature.servers.R
 import com.blacksquircle.ui.feature.servers.api.navigation.ServerDetailsRoute
@@ -78,6 +82,7 @@ internal fun ServerDetailsScreen(
         onPasswordChanged = viewModel::onPasswordChanged,
         onPassphraseChanged = viewModel::onPassphraseChanged,
         onInitialDirChanged = viewModel::onInitialDirChanged,
+        onTestConnectionClicked = viewModel::onTestConnectionClicked,
         onSaveClicked = viewModel::onSaveClicked,
         onDeleteClicked = viewModel::onDeleteClicked,
         onCancelClicked = viewModel::onCancelClicked,
@@ -90,9 +95,11 @@ internal fun ServerDetailsScreen(
         }
     }
 
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
         viewModel.viewEvent.collect { event ->
             when (event) {
+                is ViewEvent.Toast -> context.showToast(text = event.message)
                 is ServerDetailsViewEvent.SendSaveResult -> {
                     ResultEventBus.sendResult(KEY_SAVE, Unit)
                 }
@@ -122,6 +129,7 @@ private fun ServerDetailsScreen(
     onPasswordChanged: (String) -> Unit = {},
     onPassphraseChanged: (String) -> Unit = {},
     onInitialDirChanged: (String) -> Unit = {},
+    onTestConnectionClicked: () -> Unit = {},
     onSaveClicked: () -> Unit = {},
     onDeleteClicked: () -> Unit = {},
     onCancelClicked: () -> Unit = {},
@@ -234,6 +242,14 @@ private fun ServerDetailsScreen(
                 ServerFolder(
                     initialDir = viewState.initialDir,
                     onInitialDirChanged = onInitialDirChanged,
+                )
+
+                Spacer(Modifier.height(16.dp))
+
+                OutlinedButton(
+                    text = stringResource(R.string.servers_test_connection),
+                    onClick = onTestConnectionClicked,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         },

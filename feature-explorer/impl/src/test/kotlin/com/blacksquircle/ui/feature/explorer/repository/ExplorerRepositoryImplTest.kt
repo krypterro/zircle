@@ -33,10 +33,12 @@ import com.blacksquircle.ui.feature.explorer.data.workspace.ServerWorkspaceSourc
 import com.blacksquircle.ui.feature.explorer.data.workspace.UserWorkspaceSource
 import com.blacksquircle.ui.feature.explorer.defaultWorkspaces
 import com.blacksquircle.ui.feature.explorer.domain.model.TaskType
+import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceModel
 import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceType
 import com.blacksquircle.ui.feature.git.api.interactor.GitInteractor
 import com.blacksquircle.ui.feature.servers.api.interactor.ServerInteractor
 import com.blacksquircle.ui.filesystem.base.Filesystem
+import com.blacksquircle.ui.filesystem.base.model.FileModel
 import com.blacksquircle.ui.filesystem.base.model.AuthMethod
 import com.blacksquircle.ui.filesystem.base.model.ServerConfig
 import com.blacksquircle.ui.filesystem.base.model.ServerType
@@ -117,6 +119,35 @@ class ExplorerRepositoryImplTest {
         explorerRepository.listFiles(fileModel)
 
         // Then - throws exception
+    }
+
+    @Test
+    fun `When listing a remote project without local storage permission Then connect to remote filesystem`() = runTest {
+        // Given
+        val serverUuid = "server-1"
+        val remoteProject = WorkspaceModel(
+            uuid = "project-1",
+            name = "Website",
+            type = WorkspaceType.SERVER,
+            defaultLocation = FileModel(
+                fileUri = "sftp:///var/www/site",
+                filesystemUuid = serverUuid,
+                isDirectory = true,
+            ),
+        )
+        mockkStatic(Context::isStorageAccessGranted)
+        every { context.isStorageAccessGranted() } returns false
+        coEvery { filesystemFactory.create(serverUuid) } returns filesystem
+        every { filesystem.listFiles(remoteProject.defaultLocation) } returns emptyList<FileModel>()
+        explorerRepository.selectWorkspace(remoteProject)
+
+        // When
+        val fileList = explorerRepository.listFiles(remoteProject.defaultLocation)
+
+        // Then
+        assertEquals(emptyList<FileModel>(), fileList)
+        coVerify(exactly = 1) { filesystemFactory.create(serverUuid) }
+        verify(exactly = 1) { filesystem.listFiles(remoteProject.defaultLocation) }
     }
 
     @Test

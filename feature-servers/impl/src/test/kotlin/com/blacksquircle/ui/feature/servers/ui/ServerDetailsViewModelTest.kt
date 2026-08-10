@@ -17,6 +17,7 @@
 package com.blacksquircle.ui.feature.servers.ui
 
 import android.net.Uri
+import com.blacksquircle.ui.core.mvi.ViewEvent
 import com.blacksquircle.ui.feature.servers.createServerConfig
 import com.blacksquircle.ui.feature.servers.domain.repository.ServerRepository
 import com.blacksquircle.ui.feature.servers.ui.details.ServerDetailsViewEvent
@@ -328,6 +329,39 @@ class ServerDetailsViewModelTest {
 
         assertEquals(viewState, viewModel.viewState.value)
         coVerify(exactly = 0) { serverRepository.upsertServer(any()) }
+    }
+
+    @Test
+    fun `When test connection clicked with a valid address Then check unsaved server config`() = runTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.onNameChanged("Staging")
+        viewModel.onAddressChanged("example.com")
+        coEvery { serverRepository.checkAvailability(any()) } returns 42L
+
+        // When
+        viewModel.onTestConnectionClicked()
+
+        // Then
+        assertEquals(ViewEvent.Toast("Connection successful (42 ms)"), viewModel.viewEvent.first())
+        coVerify(exactly = 1) {
+            serverRepository.checkAvailability(match {
+                it.name == "Staging" && it.address == "example.com" && it.port == 21
+            })
+        }
+    }
+
+    @Test
+    fun `When test connection clicked without an address Then show address error without connecting`() = runTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.onTestConnectionClicked()
+
+        // Then
+        assertEquals(true, viewModel.viewState.value.invalidAddress)
+        coVerify(exactly = 0) { serverRepository.checkAvailability(any()) }
     }
 
     @Test

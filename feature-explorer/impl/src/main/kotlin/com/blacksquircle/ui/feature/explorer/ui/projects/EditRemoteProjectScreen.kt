@@ -38,7 +38,9 @@ internal fun EditRemoteProjectScreen(
     },
 ) {
     val viewState by viewModel.viewState.collectAsStateWithLifecycle()
-    LaunchedEffect(navArgs.projectUuid) { viewModel.load(navArgs.projectUuid) }
+    LaunchedEffect(navArgs.projectUuid, navArgs.serverUuid) {
+        viewModel.load(navArgs.projectUuid, navArgs.serverUuid)
+    }
     ScaffoldSuite(
         topBar = {
             Toolbar(

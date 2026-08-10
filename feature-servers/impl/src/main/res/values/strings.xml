@@ -50,5 +50,6 @@
     <string name="servers_edit_dialog_input_passphrase_label">Passphrase</string>
     <string name="servers_edit_dialog_input_keyfile_label">Key File</string>
     <string name="servers_edit_dialog_input_initialdir_label">Initial Folder</string>
+    <string name="servers_test_connection">Test Connection</string>
 
 </resources>

@@ -19,6 +19,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.blacksquircle.ui.core.effect.ResultEventBus
 import com.blacksquircle.ui.core.extensions.daggerViewModel
 import com.blacksquircle.ui.ds.SquircleTheme
+import com.blacksquircle.ui.ds.button.IconButton
 import com.blacksquircle.ui.ds.button.OutlinedButton
 import com.blacksquircle.ui.ds.emptyview.EmptyView
 import com.blacksquircle.ui.ds.preference.Preference
@@ -74,6 +78,8 @@ private fun ProjectsScreen(
     onEditProjectClicked: (WorkspaceModel) -> Unit = {},
     onDeleteProjectClicked: (WorkspaceModel) -> Unit = {},
 ) {
+    var collapsedServerUuids by remember { mutableStateOf(emptySet<String>()) }
+
     ScaffoldSuite(
         topBar = {
             Toolbar(
@@ -131,6 +137,14 @@ private fun ProjectsScreen(
                     ServerProjectsCard(
                         server = server,
                         projects = projects,
+                        expanded = server.uuid !in collapsedServerUuids,
+                        onExpandedChanged = { expanded ->
+                            collapsedServerUuids = if (expanded) {
+                                collapsedServerUuids - server.uuid
+                            } else {
+                                collapsedServerUuids + server.uuid
+                            }
+                        },
                         onEditServerClicked = { onEditServerClicked(server.uuid) },
                         onAddProjectClicked = { onAddProjectClicked(server.uuid) },
                         onOpenProjectClicked = onOpenProjectClicked,
@@ -147,6 +161,8 @@ private fun ProjectsScreen(
 private fun ServerProjectsCard(
     server: ServerConfig,
     projects: List<WorkspaceModel>,
+    expanded: Boolean,
+    onExpandedChanged: (Boolean) -> Unit,
     onEditServerClicked: () -> Unit,
     onAddProjectClicked: () -> Unit,
     onOpenProjectClicked: (WorkspaceModel) -> Unit,
@@ -164,6 +180,17 @@ private fun ServerProjectsCard(
                 tint = SquircleTheme.colors.colorTextAndIconSecondary,
             )
         },
+        trailingContent = {
+            IconButton(
+                iconResId = if (expanded) UiR.drawable.ic_arrow_up else UiR.drawable.ic_arrow_down,
+                contentDescription = stringResource(
+                    if (expanded) R.string.explorer_projects_collapse_server
+                    else R.string.explorer_projects_expand_server,
+                ),
+                onClick = { onExpandedChanged(!expanded) },
+            )
+        },
+        onClick = { onExpandedChanged(!expanded) },
     )
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -180,7 +207,8 @@ private fun ServerProjectsCard(
             onClick = onAddProjectClicked,
         )
     }
-    projects.forEach { project ->
+    if (expanded) {
+        projects.forEach { project ->
         Preference(
             title = project.name,
             subtitle = project.defaultLocation.path,
@@ -213,5 +241,6 @@ private fun ServerProjectsCard(
                 }
             },
         )
+        }
     }
 }

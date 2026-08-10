@@ -189,6 +189,24 @@ internal class ServerDetailsViewModel @AssistedInject constructor(
         }
     }
 
+    fun onTestConnectionClicked() {
+        val isServerAddressValid = viewState.value.address.isNotBlank()
+        _viewState.update { it.copy(invalidAddress = !isServerAddressValid) }
+        if (!isServerAddressValid) return
+
+        viewModelScope.launch {
+            try {
+                val elapsedMs = serverRepository.checkAvailability(viewState.value.toConfig(serverId))
+                _viewEvent.send(ViewEvent.Toast("Connection successful (${elapsedMs} ms)"))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "Server connection test failed")
+                _viewEvent.send(ViewEvent.Toast("Connection failed: ${e.message ?: "Unknown error"}"))
+            }
+        }
+    }
+
     fun onDeleteClicked() {
         viewModelScope.launch {
             try {

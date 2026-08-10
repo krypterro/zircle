@@ -167,7 +167,10 @@ internal class ExplorerRepositoryImpl(
 
     override suspend fun listFiles(parent: FileModel): List<FileModel> {
         return withContext(dispatcherProvider.io()) {
-            if (!context.isStorageAccessGranted()) {
+            // Remote filesystems authenticate over their own transport and do not need
+            // Android's local-storage permission. Applying this gate to every workspace
+            // blocked a newly created SFTP project before FilesystemFactory could connect.
+            if (parent.filesystemUuid == LocalFilesystem.LOCAL_UUID && !context.isStorageAccessGranted()) {
                 throw PermissionException()
             }
             val filesystem = currentFilesystem()

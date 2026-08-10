@@ -61,7 +61,7 @@ class SFTPFilesystem(
         try {
             connect()
             sftpMapper.parent(parent)
-            return channel?.ls(parent.path).orEmpty()
+            return requireChannel().ls(parent.path).orEmpty()
                 .filter { it.filename.isValidFileName() }
                 .map(sftpMapper::toFileModel)
         } finally {
@@ -73,9 +73,9 @@ class SFTPFilesystem(
         try {
             connect()
             if (fileModel.isDirectory) {
-                channel?.mkdir(fileModel.path)
+                requireChannel().mkdir(fileModel.path)
             } else {
-                channel?.put("".byteInputStream(), fileModel.path)
+                requireChannel().put("".byteInputStream(), fileModel.path)
             }
         } finally {
             disconnect()
@@ -86,7 +86,7 @@ class SFTPFilesystem(
         try {
             connect()
             val base = source.path.substringBeforeLast(File.separator)
-            channel?.rename(source.path, base + File.separator + name)
+            requireChannel().rename(source.path, base + File.separator + name)
         } finally {
             disconnect()
         }
@@ -96,9 +96,9 @@ class SFTPFilesystem(
         try {
             connect()
             if (fileModel.isDirectory) {
-                channel?.rmdir(fileModel.path)
+                requireChannel().rmdir(fileModel.path)
             } else {
-                channel?.rm(fileModel.path)
+                requireChannel().rm(fileModel.path)
             }
         } finally {
             disconnect()
@@ -123,7 +123,7 @@ class SFTPFilesystem(
             connect()
             tempFile.createNewFile()
             tempFile.outputStream().use {
-                channel?.get(fileModel.path, it)
+                requireChannel().get(fileModel.path, it)
             }
             val charset = if (fileParams.chardet) {
                 try {
@@ -152,7 +152,7 @@ class SFTPFilesystem(
             tempFile.createNewFile()
             tempFile.writeText(text, fileParams.charset)
             tempFile.inputStream().use {
-                channel?.put(it, fileModel.path)
+                requireChannel().put(it, fileModel.path)
             }
         } finally {
             tempFile.deleteRecursively()
@@ -176,9 +176,6 @@ class SFTPFilesystem(
                         setPassword(serverConfig.password)
                     }
                     AuthMethod.KEY -> {
-                        if (serverConfig.passphrase == null) {
-                            throw AuthRequiredException(AuthMethod.KEY)
-                        }
                         val keyId = serverConfig.keyId.orEmpty()
                         val keyFile = File(keysDir, keyId)
                         if (!keyFile.exists()) {
@@ -188,8 +185,10 @@ class SFTPFilesystem(
                         val keyPair = KeyPair.load(jsch, keyPath)
 
                         if (keyPair.isEncrypted) {
-                            if (keyPair.decrypt(serverConfig.passphrase)) {
-                                jsch.addIdentity(keyPath, serverConfig.passphrase)
+                            val passphrase = serverConfig.passphrase
+                                ?: throw AuthRequiredException(AuthMethod.KEY)
+                            if (keyPair.decrypt(passphrase)) {
+                                jsch.addIdentity(keyPath, passphrase)
                             } else {
                                 throw AuthRequiredException(AuthMethod.KEY)
                             }
@@ -201,8 +200,8 @@ class SFTPFilesystem(
                 setConfig("StrictHostKeyChecking", "no")
                 connect()
             }
-            channel = session?.openChannel(CHANNEL_SFTP) as ChannelSftp
-            channel?.connect()
+            channel = session!!.openChannel(CHANNEL_SFTP) as ChannelSftp
+            channel!!.connect()
         } catch (e: JSchException) {
             if (e.message.orEmpty().contains("Auth")) {
                 throw AuthenticationException(serverConfig.authMethod)
@@ -217,6 +216,12 @@ class SFTPFilesystem(
         session?.disconnect()
         channel = null
         session = null
+    }
+
+    private fun requireChannel(): ChannelSftp {
+        return checkNotNull(channel) { "SFTP channel was not opened" }.also {
+            check(it.isConnected) { "SFTP channel is not connected" }
+        }
     }
 
     inner class SFTPMapper : Filesystem.Mapper<LsEntry> {
