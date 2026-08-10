@@ -91,6 +91,7 @@ internal fun CodeEditor(
             editor.isHighlightCurrentLine = settings.highlightCurrentLine
             editor.isHighlightBracketPair = settings.highlightMatchingDelimiters
             editor.isBlockLineEnabled = settings.highlightCodeBlocks
+            editor.setCodeFoldingEnabled(settings.codeFolding && !settings.wordWrap)
             editor.isEditable = !settings.readOnly
             editor.tabWidth = settings.tabWidth
             editor.typefaceText = settings.fontType
@@ -126,6 +127,8 @@ internal fun CodeEditor(
                 is EditorCommand.DeleteLine -> view.deleteLine()
                 is EditorCommand.DuplicateLine -> view.duplicateLine()
                 is EditorCommand.ToggleCase -> view.toggleCase()
+                is EditorCommand.FoldAll -> view.setAllFolds(true)
+                is EditorCommand.UnfoldAll -> view.setAllFolds(false)
 
                 is EditorCommand.PreviousWord -> view.previousWord()
                 is EditorCommand.NextWord -> view.nextWord()

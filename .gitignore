@@ -23,6 +23,7 @@ out/
 # Gradle files
 .gradle/
 build/
+releases/
 
 # Local configuration file (sdk path, etc)
 local.properties

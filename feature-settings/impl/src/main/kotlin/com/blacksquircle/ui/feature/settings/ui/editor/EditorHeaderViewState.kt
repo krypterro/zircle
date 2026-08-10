@@ -30,6 +30,7 @@ internal data class EditorHeaderViewState(
     val highlightCurrentLine: Boolean,
     val highlightMatchingDelimiters: Boolean,
     val highlightCodeBlocks: Boolean,
+    val codeFolding: Boolean,
     val showInvisibleChars: Boolean,
     val readOnly: Boolean,
     val autoSaveFiles: Boolean,

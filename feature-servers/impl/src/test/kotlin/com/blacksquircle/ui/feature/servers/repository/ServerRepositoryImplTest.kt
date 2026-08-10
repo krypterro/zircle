@@ -18,6 +18,7 @@ package com.blacksquircle.ui.feature.servers.repository
 
 import android.content.Context
 import com.blacksquircle.ui.core.database.dao.server.ServerDao
+import com.blacksquircle.ui.core.database.dao.workspace.WorkspaceDao
 import com.blacksquircle.ui.core.settings.SettingsManager
 import com.blacksquircle.ui.feature.servers.api.factory.ServerFactory
 import com.blacksquircle.ui.feature.servers.createServerConfig
@@ -47,6 +48,7 @@ class ServerRepositoryImplTest {
     private val settingsManager = mockk<SettingsManager>(relaxed = true)
     private val dispatcherProvider = TestDispatcherProvider()
     private val serverDao = mockk<ServerDao>(relaxed = true)
+    private val workspaceDao = mockk<WorkspaceDao>(relaxed = true)
     private val context = mockk<Context>(relaxed = true)
 
     private val serverRepository = ServerRepositoryImpl(
@@ -54,6 +56,7 @@ class ServerRepositoryImplTest {
         settingsManager = settingsManager,
         dispatcherProvider = dispatcherProvider,
         serverDao = serverDao,
+        workspaceDao = workspaceDao,
         context = context
     )
 
@@ -161,6 +164,7 @@ class ServerRepositoryImplTest {
 
         // Then
         coVerify(exactly = 1) { serverDao.delete(serverConfig.uuid) }
+        coVerify(exactly = 1) { workspaceDao.deleteServerProjects(serverConfig.uuid) }
         verify(exactly = 1) { ServerCredentials.remove(serverConfig.uuid) }
         unmockkObject(ServerCredentials)
     }

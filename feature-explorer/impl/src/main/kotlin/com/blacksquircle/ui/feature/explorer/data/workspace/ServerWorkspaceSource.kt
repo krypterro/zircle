@@ -16,16 +16,37 @@
 
 package com.blacksquircle.ui.feature.explorer.data.workspace
 
+import com.blacksquircle.ui.core.database.dao.workspace.WorkspaceDao
 import com.blacksquircle.ui.feature.explorer.data.mapper.WorkspaceMapper
 import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceModel
+import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceType
 import com.blacksquircle.ui.feature.servers.api.interactor.ServerInteractor
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 
-internal class ServerWorkspaceSource(serverInteractor: ServerInteractor) : WorkspaceSource {
+/**
+ * Supplies persisted remote projects and a legacy fallback for servers which predate projects.
+ * A project UUID is deliberately distinct from its filesystem UUID (the server UUID).
+ */
+internal class ServerWorkspaceSource(
+    serverInteractor: ServerInteractor,
+    workspaceDao: WorkspaceDao,
+) : WorkspaceSource {
 
-    override val workspaceFlow: Flow<List<WorkspaceModel>> =
-        serverInteractor.flowAll().map { configs ->
-            configs.map(WorkspaceMapper::toModel)
-        }
+    override val workspaceFlow: Flow<List<WorkspaceModel>> = combine(
+        serverInteractor.flowAll(),
+        workspaceDao.flowAll(),
+    ) { servers, entities ->
+        val serverIds = servers.map { it.uuid }.toSet()
+        val projects = entities
+            .filter {
+                it.type == WorkspaceType.SERVER.value &&
+                    it.filesystemUuid in serverIds
+            }
+            .map(WorkspaceMapper::toModel)
+        val projectServers = projects.map { it.defaultLocation.filesystemUuid }.toSet()
+        projects + servers
+            .filterNot { it.uuid in projectServers }
+            .map(WorkspaceMapper::toLegacyServerModel)
+    }
 }

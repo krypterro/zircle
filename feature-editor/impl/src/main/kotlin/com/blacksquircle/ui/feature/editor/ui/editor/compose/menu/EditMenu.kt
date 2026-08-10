@@ -37,6 +37,8 @@ internal fun EditMenu(
     onSelectLineClicked: () -> Unit = {},
     onDeleteLineClicked: () -> Unit = {},
     onDuplicateLineClicked: () -> Unit = {},
+    onFoldAllClicked: () -> Unit = {},
+    onUnfoldAllClicked: () -> Unit = {},
 ) {
     PopupMenu(
         expanded = expanded,
@@ -79,6 +81,16 @@ internal fun EditMenu(
             title = stringResource(R.string.editor_menu_edit_duplicate_line),
             iconResId = UiR.drawable.ic_line_duplicate,
             onClick = onDuplicateLineClicked,
+        )
+        PopupMenuItem(
+            title = stringResource(R.string.editor_menu_edit_fold_all),
+            iconResId = UiR.drawable.ic_menu_right,
+            onClick = onFoldAllClicked,
+        )
+        PopupMenuItem(
+            title = stringResource(R.string.editor_menu_edit_unfold_all),
+            iconResId = UiR.drawable.ic_menu_down,
+            onClick = onUnfoldAllClicked,
         )
     }
 }

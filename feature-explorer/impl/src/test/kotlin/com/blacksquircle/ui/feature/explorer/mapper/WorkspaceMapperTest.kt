@@ -104,11 +104,11 @@ class WorkspaceMapperTest {
         )
 
         // When
-        val actual = WorkspaceMapper.toModel(serverConfig)
+        val actual = WorkspaceMapper.toLegacyServerModel(serverConfig)
 
         // Then
         val expected = WorkspaceModel(
-            uuid = "12345",
+            uuid = "legacy-server:12345",
             name = "Custom",
             type = WorkspaceType.SERVER,
             defaultLocation = FileModel(

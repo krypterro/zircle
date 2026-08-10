@@ -46,6 +46,7 @@ import com.blacksquircle.ui.feature.editor.ui.editor.model.ErrorState
 import com.blacksquircle.ui.feature.editor.ui.editor.model.SearchState
 import com.blacksquircle.ui.feature.editor.ui.editor.view.selectionEnd
 import com.blacksquircle.ui.feature.editor.ui.editor.view.selectionStart
+import com.blacksquircle.ui.feature.explorer.api.navigation.ProjectsRoute
 import com.blacksquircle.ui.feature.explorer.api.navigation.StorageDeniedRoute
 import com.blacksquircle.ui.feature.fonts.api.interactor.FontsInteractor
 import com.blacksquircle.ui.feature.git.api.interactor.GitInteractor
@@ -129,6 +130,10 @@ internal class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             _viewEvent.send(EditorViewEvent.CreateFileContract)
         }
+    }
+
+    fun onProjectsClicked() {
+        navigator.navigate(ProjectsRoute)
     }
 
     fun onOpenFileClicked() {
@@ -312,6 +317,8 @@ internal class EditorViewModel @Inject constructor(
             Shortcut.DELETE_LINE -> onDeleteLineClicked()
             Shortcut.DUPLICATE_LINE -> onDuplicateLineClicked()
             Shortcut.TOGGLE_CASE -> onToggleCaseClicked()
+            Shortcut.FOLD_ALL -> onFoldAllClicked()
+            Shortcut.UNFOLD_ALL -> onUnfoldAllClicked()
             Shortcut.PREV_WORD -> onPreviousWordClicked()
             Shortcut.NEXT_WORD -> onNextWordClicked()
             Shortcut.START_OF_LINE -> onStartOfLineClicked()
@@ -384,6 +391,20 @@ internal class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             if (settings.readOnly) return@launch
             val command = EditorCommand.ToggleCase
+            _viewEvent.send(EditorViewEvent.Command(command))
+        }
+    }
+
+    fun onFoldAllClicked() {
+        viewModelScope.launch {
+            val command = EditorCommand.FoldAll
+            _viewEvent.send(EditorViewEvent.Command(command))
+        }
+    }
+
+    fun onUnfoldAllClicked() {
+        viewModelScope.launch {
+            val command = EditorCommand.UnfoldAll
             _viewEvent.send(EditorViewEvent.Command(command))
         }
     }

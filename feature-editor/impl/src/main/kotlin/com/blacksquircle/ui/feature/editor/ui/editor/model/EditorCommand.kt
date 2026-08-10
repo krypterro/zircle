@@ -27,6 +27,8 @@ internal sealed class EditorCommand {
     data object DeleteLine : EditorCommand()
     data object DuplicateLine : EditorCommand()
     data object ToggleCase : EditorCommand()
+    data object FoldAll : EditorCommand()
+    data object UnfoldAll : EditorCommand()
 
     data object PreviousWord : EditorCommand()
     data object NextWord : EditorCommand()

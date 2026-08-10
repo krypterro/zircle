@@ -19,6 +19,7 @@ package com.blacksquircle.ui.feature.servers.internal
 import android.content.Context
 import com.blacksquircle.ui.core.database.AppDatabase
 import com.blacksquircle.ui.core.database.dao.server.ServerDao
+import com.blacksquircle.ui.core.database.dao.workspace.WorkspaceDao
 import com.blacksquircle.ui.core.files.Directories
 import com.blacksquircle.ui.core.provider.coroutine.DispatcherProvider
 import com.blacksquircle.ui.core.settings.SettingsManager
@@ -48,6 +49,7 @@ internal object ServersModule {
         settingsManager: SettingsManager,
         dispatcherProvider: DispatcherProvider,
         serverDao: ServerDao,
+        workspaceDao: WorkspaceDao,
         context: Context,
     ): ServerRepository {
         return ServerRepositoryImpl(
@@ -55,6 +57,7 @@ internal object ServersModule {
             settingsManager = settingsManager,
             dispatcherProvider = dispatcherProvider,
             serverDao = serverDao,
+            workspaceDao = workspaceDao,
             context = context,
         )
     }
@@ -62,5 +65,10 @@ internal object ServersModule {
     @Provides
     fun provideServerDao(appDatabase: AppDatabase): ServerDao {
         return appDatabase.serverDao()
+    }
+
+    @Provides
+    fun provideWorkspaceDao(appDatabase: AppDatabase): WorkspaceDao {
+        return appDatabase.workspaceDao()
     }
 }

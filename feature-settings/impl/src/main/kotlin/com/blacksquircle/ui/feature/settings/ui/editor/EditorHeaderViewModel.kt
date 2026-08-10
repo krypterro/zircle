@@ -115,6 +115,13 @@ internal class EditorHeaderViewModel @Inject constructor(
         }
     }
 
+    fun onCodeFoldingChanged(codeFolding: Boolean) {
+        viewModelScope.launch {
+            settingsManager.codeFolding = codeFolding
+            _viewState.value = updateViewState()
+        }
+    }
+
     fun onShowInvisibleCharsChanged(showInvisibleChars: Boolean) {
         viewModelScope.launch {
             settingsManager.showInvisibleChars = showInvisibleChars
@@ -175,6 +182,7 @@ internal class EditorHeaderViewModel @Inject constructor(
             highlightCurrentLine = settingsManager.highlightCurrentLine,
             highlightMatchingDelimiters = settingsManager.highlightMatchingDelimiters,
             highlightCodeBlocks = settingsManager.highlightCodeBlocks,
+            codeFolding = settingsManager.codeFolding,
             showInvisibleChars = settingsManager.showInvisibleChars,
             readOnly = settingsManager.readOnly,
             autoSaveFiles = settingsManager.autoSaveFiles,

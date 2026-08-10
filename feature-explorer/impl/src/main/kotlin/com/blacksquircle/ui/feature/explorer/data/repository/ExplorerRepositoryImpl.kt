@@ -37,6 +37,7 @@ import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceModel
 import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceType
 import com.blacksquircle.ui.feature.explorer.domain.repository.ExplorerRepository
 import com.blacksquircle.ui.feature.git.api.interactor.GitInteractor
+import com.blacksquircle.ui.feature.servers.api.interactor.ServerInteractor
 import com.blacksquircle.ui.filesystem.base.Filesystem
 import com.blacksquircle.ui.filesystem.base.exception.FileNotFoundException
 import com.blacksquircle.ui.filesystem.base.model.FileModel
@@ -62,6 +63,7 @@ internal class ExplorerRepositoryImpl(
     private val defaultWorkspaceSource: DefaultWorkspaceSource,
     private val userWorkspaceSource: UserWorkspaceSource,
     private val serverWorkspaceSource: ServerWorkspaceSource,
+    private val serverInteractor: ServerInteractor,
     private val context: Context,
 ) : ExplorerRepository {
 
@@ -111,6 +113,49 @@ internal class ExplorerRepositoryImpl(
             )
             val workspaceEntity = WorkspaceMapper.toEntity(workspace)
             workspaceDao.insert(workspaceEntity)
+        }
+    }
+
+    override suspend fun loadWorkspace(uuid: String): WorkspaceModel? {
+        return withContext(dispatcherProvider.io()) {
+            workspaceDao.load(uuid)?.let(WorkspaceMapper::toModel)
+        }
+    }
+
+    override suspend fun upsertRemoteProject(
+        uuid: String?,
+        serverUuid: String,
+        name: String,
+        remotePath: String,
+    ) {
+        withContext(dispatcherProvider.io()) {
+            if (uuid != null) {
+                val existing = workspaceDao.load(uuid)
+                    ?: throw IllegalArgumentException("Remote project not found")
+                check(existing.type == WorkspaceType.SERVER.value) {
+                    "Workspace is not a remote project"
+                }
+                check(existing.filesystemUuid == serverUuid) {
+                    "Remote project cannot be moved to another server"
+                }
+            }
+            val server = serverInteractor.loadServer(serverUuid)
+            val path = remotePath.trim(File.separatorChar)
+            val fileUri = if (path.isEmpty()) server.scheme.value else server.scheme.value + File.separator + path
+            workspaceDao.insert(
+                WorkspaceMapper.toEntity(
+                    WorkspaceModel(
+                        uuid = uuid ?: UUID.randomUUID().toString(),
+                        name = name,
+                        type = WorkspaceType.SERVER,
+                        defaultLocation = FileModel(
+                            fileUri = fileUri,
+                            filesystemUuid = serverUuid,
+                            isDirectory = true,
+                        ),
+                    )
+                )
+            )
         }
     }
 

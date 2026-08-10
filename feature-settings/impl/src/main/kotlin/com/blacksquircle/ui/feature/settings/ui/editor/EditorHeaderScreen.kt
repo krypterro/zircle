@@ -68,6 +68,7 @@ internal fun EditorHeaderScreen(
         onHighlightCurrentLineChanged = viewModel::onHighlightCurrentLineChanged,
         onHighlightMatchingDelimitersChanged = viewModel::onHighlightMatchingDelimitersChanged,
         onHighlightCodeBlocksChanged = viewModel::onHighlightCodeBlocksChanged,
+        onCodeFoldingChanged = viewModel::onCodeFoldingChanged,
         onShowInvisibleCharsChanged = viewModel::onShowInvisibleCharsChanged,
         onReadOnlyChanged = viewModel::onReadOnlyChanged,
         onAutoSaveFilesChanged = viewModel::onAutoSaveFilesChanged,
@@ -101,6 +102,7 @@ private fun EditorHeaderScreen(
     onHighlightCurrentLineChanged: (Boolean) -> Unit = {},
     onHighlightMatchingDelimitersChanged: (Boolean) -> Unit = {},
     onHighlightCodeBlocksChanged: (Boolean) -> Unit = {},
+    onCodeFoldingChanged: (Boolean) -> Unit = {},
     onShowInvisibleCharsChanged: (Boolean) -> Unit = {},
     onReadOnlyChanged: (Boolean) -> Unit = {},
     onAutoSaveFilesChanged: (Boolean) -> Unit = {},
@@ -197,6 +199,13 @@ private fun EditorHeaderScreen(
                 onCheckedChange = onHighlightCodeBlocksChanged,
             )
             SwitchPreference(
+                title = stringResource(R.string.settings_code_folding_title),
+                subtitle = stringResource(R.string.settings_code_folding_subtitle),
+                enabled = !viewState.wordWrap,
+                checked = viewState.codeFolding,
+                onCheckedChange = onCodeFoldingChanged,
+            )
+            SwitchPreference(
                 title = stringResource(R.string.settings_invisible_chars_title),
                 subtitle = stringResource(R.string.settings_invisible_chars_subtitle),
                 checked = viewState.showInvisibleChars,
@@ -265,6 +274,7 @@ private fun EditorHeaderScreenPreview() {
                 highlightCurrentLine = true,
                 highlightMatchingDelimiters = true,
                 highlightCodeBlocks = true,
+                codeFolding = true,
                 showInvisibleChars = false,
                 readOnly = false,
                 autoSaveFiles = false,

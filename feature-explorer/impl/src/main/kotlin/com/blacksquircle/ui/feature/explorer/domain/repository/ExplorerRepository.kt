@@ -29,6 +29,13 @@ internal interface ExplorerRepository {
     suspend fun selectWorkspace(workspace: WorkspaceModel)
     suspend fun createWorkspace(fileUri: Uri)
     suspend fun createWorkspace(filePath: String)
+    suspend fun loadWorkspace(uuid: String): WorkspaceModel?
+    suspend fun upsertRemoteProject(
+        uuid: String?,
+        serverUuid: String,
+        name: String,
+        remotePath: String,
+    )
     suspend fun deleteWorkspace(uuid: String)
 
     suspend fun listFiles(parent: FileModel): List<FileModel>

@@ -33,6 +33,7 @@ internal data class EditorSettings(
     val highlightCurrentLine: Boolean = true,
     val highlightMatchingDelimiters: Boolean = true,
     val highlightCodeBlocks: Boolean = true,
+    val codeFolding: Boolean = true,
     val showInvisibleChars: Boolean = false,
     val readOnly: Boolean = false,
     val extendedKeyboard: Boolean = false,

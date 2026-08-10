@@ -237,14 +237,14 @@ private fun ThemesScreenPreview() {
                     ThemeModel(
                         uuid = "1",
                         name = "Darcula",
-                        author = "Squircle CE",
+                        author = "Zircle",
                         colors = EditorTheme.DARCULA,
                         isExternal = false,
                     ),
                     ThemeModel(
                         uuid = "2",
                         name = "Eclipse",
-                        author = "Squircle CE",
+                        author = "Zircle",
                         colors = EditorTheme.ECLIPSE,
                         isExternal = false,
                     ),

@@ -161,7 +161,7 @@ private fun ThemeOverviewPreview() {
             themeModel = ThemeModel(
                 uuid = "1",
                 name = "Darcula",
-                author = "Squircle CE",
+                author = "Zircle",
                 colors = EditorTheme.DARCULA,
                 isExternal = true,
             ),

@@ -18,5 +18,12 @@
 	"indentationRules": {
 		"increaseIndentPattern": "({+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"}]*)$)|(\\[+(?=((\\\\.|[^\"\\\\])*\"(\\\\.|[^\"\\\\])*\")*[^\"\\]]*)$)",
 		"decreaseIndentPattern": "^\\s*[}\\]],?\\s*$"
+	},
+	"folding": {
+		"offSide": false,
+		"markers": {
+			"start": "^\\s*\\{\\s*$",
+			"end": "^\\s*\\}\\s*$"
+		}
 	}
 }

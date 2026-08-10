@@ -43,6 +43,7 @@ internal fun EditorToolbar(
     currentDocument: DocumentState?,
     modifier: Modifier = Modifier,
     onDrawerClicked: () -> Unit = {},
+    onProjectsClicked: () -> Unit = {},
     onNewFileClicked: () -> Unit = {},
     onOpenFileClicked: () -> Unit = {},
     onSaveFileClicked: () -> Unit = {},
@@ -55,6 +56,8 @@ internal fun EditorToolbar(
     onSelectLineClicked: () -> Unit = {},
     onDeleteLineClicked: () -> Unit = {},
     onDuplicateLineClicked: () -> Unit = {},
+    onFoldAllClicked: () -> Unit = {},
+    onUnfoldAllClicked: () -> Unit = {},
     onUndoClicked: () -> Unit = {},
     onRedoClicked: () -> Unit = {},
     onFindClicked: () -> Unit = {},
@@ -77,6 +80,11 @@ internal fun EditorToolbar(
         navigationIcon = UiR.drawable.ic_menu,
         onNavigationClicked = onDrawerClicked,
         navigationActions = {
+            IconButton(
+                iconResId = UiR.drawable.ic_server_network,
+                onClick = onProjectsClicked,
+                contentDescription = stringResource(R.string.editor_projects_manage),
+            )
             IconButton(
                 iconResId = UiR.drawable.ic_folder,
                 onClick = { menuType = MenuType.FILE },
@@ -108,6 +116,8 @@ internal fun EditorToolbar(
                         onSelectLineClicked = { menuType = null; onSelectLineClicked() },
                         onDeleteLineClicked = { menuType = null; onDeleteLineClicked() },
                         onDuplicateLineClicked = { menuType = null; onDuplicateLineClicked() },
+                        onFoldAllClicked = { menuType = null; onFoldAllClicked() },
+                        onUnfoldAllClicked = { menuType = null; onUnfoldAllClicked() },
                     )
                 }
             )

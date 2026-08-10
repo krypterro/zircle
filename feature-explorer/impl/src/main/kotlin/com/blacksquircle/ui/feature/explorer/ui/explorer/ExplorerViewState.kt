@@ -21,12 +21,16 @@ import com.blacksquircle.ui.core.mvi.ViewState
 import com.blacksquircle.ui.feature.explorer.domain.model.SortMode
 import com.blacksquircle.ui.feature.explorer.domain.model.TaskType
 import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceModel
+import com.blacksquircle.ui.filesystem.base.model.ServerConfig
 import com.blacksquircle.ui.feature.explorer.ui.explorer.model.ErrorState
 import com.blacksquircle.ui.feature.explorer.ui.explorer.model.FileNode
 
 @Immutable
 internal data class ExplorerViewState(
     val workspaces: List<WorkspaceModel> = emptyList(),
+    val servers: List<ServerConfig> = emptyList(),
+    val selectedServerUuid: String? = null,
+    val showWorkspaceSwitcher: Boolean = true,
     val selectedWorkspace: WorkspaceModel? = null,
     val fileNodes: List<FileNode> = emptyList(),
     val selectedNodes: List<FileNode> = emptyList(),

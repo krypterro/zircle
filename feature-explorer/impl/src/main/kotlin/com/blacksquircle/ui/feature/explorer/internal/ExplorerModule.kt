@@ -62,6 +62,7 @@ internal object ExplorerModule {
         defaultWorkspaceSource: DefaultWorkspaceSource,
         userWorkspaceSource: UserWorkspaceSource,
         serverWorkspaceSource: ServerWorkspaceSource,
+        serverInteractor: ServerInteractor,
         context: Context,
     ): ExplorerRepository {
         return ExplorerRepositoryImpl(
@@ -74,6 +75,7 @@ internal object ExplorerModule {
             defaultWorkspaceSource = defaultWorkspaceSource,
             userWorkspaceSource = userWorkspaceSource,
             serverWorkspaceSource = serverWorkspaceSource,
+            serverInteractor = serverInteractor,
             context = context,
         )
     }
@@ -98,8 +100,11 @@ internal object ExplorerModule {
 
     @Provides
     @ExplorerScope
-    fun provideServerWorkspaceSource(serverInteractor: ServerInteractor): ServerWorkspaceSource {
-        return ServerWorkspaceSource(serverInteractor)
+    fun provideServerWorkspaceSource(
+        serverInteractor: ServerInteractor,
+        workspaceDao: WorkspaceDao,
+    ): ServerWorkspaceSource {
+        return ServerWorkspaceSource(serverInteractor, workspaceDao)
     }
 
     @Provides

@@ -38,12 +38,12 @@ internal object WorkspaceMapper {
         )
     }
 
-    fun toModel(serverConfig: ServerConfig): WorkspaceModel {
+    fun toLegacyServerModel(serverConfig: ServerConfig): WorkspaceModel {
         val scheme = serverConfig.scheme.value
         val path = serverConfig.initialDir.trim(File.separatorChar)
         val fileUri = if (path.isNotEmpty()) scheme + File.separator + path else scheme
         return WorkspaceModel(
-            uuid = serverConfig.uuid,
+            uuid = "legacy-server:${serverConfig.uuid}",
             name = serverConfig.name,
             type = WorkspaceType.SERVER,
             defaultLocation = FileModel(

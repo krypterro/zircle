@@ -36,6 +36,9 @@ interface WorkspaceDao {
     @Query("DELETE FROM `${Tables.WORKSPACES}` WHERE `uuid` = :uuid")
     suspend fun delete(uuid: String)
 
+    @Query("DELETE FROM `${Tables.WORKSPACES}` WHERE `type` = 'server' AND `filesystem_uuid` = :serverUuid")
+    suspend fun deleteServerProjects(serverUuid: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(workspace: WorkspaceEntity): Long
 }

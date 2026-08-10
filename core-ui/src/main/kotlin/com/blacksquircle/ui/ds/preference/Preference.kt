@@ -102,7 +102,7 @@ fun Preference(
 private fun PreferenceEnabledPreview() {
     PreviewBackground {
         Preference(
-            title = "Squircle CE",
+            title = "Zircle",
             subtitle = "About application",
             enabled = true,
         )
@@ -114,7 +114,7 @@ private fun PreferenceEnabledPreview() {
 private fun PreferenceDisabledPreview() {
     PreviewBackground {
         Preference(
-            title = "Squircle CE",
+            title = "Zircle",
             subtitle = "About application",
             enabled = false,
         )

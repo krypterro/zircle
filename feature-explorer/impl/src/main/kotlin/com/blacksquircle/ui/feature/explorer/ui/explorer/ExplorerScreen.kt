@@ -21,8 +21,8 @@ import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.Composable
@@ -44,7 +44,6 @@ import com.blacksquircle.ui.core.extensions.showToast
 import com.blacksquircle.ui.core.mvi.ViewEvent
 import com.blacksquircle.ui.ds.PreviewBackground
 import com.blacksquircle.ui.ds.SquircleTheme
-import com.blacksquircle.ui.ds.divider.VerticalDivider
 import com.blacksquircle.ui.ds.emptyview.EmptyView
 import com.blacksquircle.ui.ds.progress.CircularProgress
 import com.blacksquircle.ui.ds.scaffold.ScaffoldSuite
@@ -66,6 +65,7 @@ import com.blacksquircle.ui.filesystem.root.RootFilesystem
 import com.blacksquircle.ui.ds.R as UiR
 
 internal const val KEY_SERVER_AUTHENTICATE = "KEY_SERVER_AUTHENTICATE"
+internal const val KEY_SELECT_WORKSPACE = "KEY_SELECT_WORKSPACE"
 internal const val KEY_COMPRESS_FILE = "KEY_COMPRESS_FILE"
 internal const val KEY_CREATE_FILE = "KEY_CREATE_FILE"
 internal const val KEY_CREATE_FOLDER = "KEY_CREATE_FOLDER"
@@ -92,8 +92,12 @@ internal fun ExplorerScreen(
         viewState = viewState,
         onBackClicked = viewModel::onBackClicked,
         onWorkspaceClicked = viewModel::onWorkspaceClicked,
+        onServerClicked = viewModel::onServerClicked,
+        onServerBackClicked = viewModel::onServerBackClicked,
+        onAddProjectClicked = viewModel::onAddRemoteProjectClicked,
+        onManageServerClicked = viewModel::onManageServerClicked,
         onAddWorkspaceClicked = viewModel::onAddWorkspaceClicked,
-        onDeleteWorkspaceClicked = viewModel::onDeleteWorkspaceClicked,
+
         onQueryChanged = viewModel::onQueryChanged,
         onClearQueryClicked = viewModel::onClearQueryClicked,
         onShowHiddenClicked = viewModel::onShowHiddenClicked,
@@ -154,6 +158,9 @@ internal fun ExplorerScreen(
     ResultEffect<String>(KEY_SERVER_AUTHENTICATE) { credentials ->
         viewModel.onCredentialsEntered(credentials)
     }
+    ResultEffect<WorkspaceModel>(KEY_SELECT_WORKSPACE) { workspace ->
+        viewModel.onWorkspaceClicked(workspace)
+    }
     ResultEffect<String>(KEY_CREATE_FILE) { fileName ->
         viewModel.createFile(fileName)
     }
@@ -183,8 +190,12 @@ private fun ExplorerScreen(
     viewState: ExplorerViewState,
     onBackClicked: () -> Unit = {},
     onWorkspaceClicked: (WorkspaceModel) -> Unit = {},
+    onServerClicked: (String) -> Unit = {},
+    onServerBackClicked: () -> Unit = {},
+    onAddProjectClicked: () -> Unit = {},
+    onManageServerClicked: () -> Unit = {},
     onAddWorkspaceClicked: () -> Unit = {},
-    onDeleteWorkspaceClicked: (WorkspaceModel) -> Unit = {},
+
     onQueryChanged: (String) -> Unit = {},
     onClearQueryClicked: () -> Unit = {},
     onShowHiddenClicked: () -> Unit = {},
@@ -208,19 +219,20 @@ private fun ExplorerScreen(
     onFileSelected: (FileNode) -> Unit = {},
     onRefreshClicked: () -> Unit = {},
 ) {
-    Row(Modifier.fillMaxSize()) {
+    if (viewState.showWorkspaceSwitcher) {
         Workspaces(
             workspaces = viewState.workspaces,
+            servers = viewState.servers,
+            selectedServerUuid = viewState.selectedServerUuid,
             selectedWorkspace = viewState.selectedWorkspace,
             onWorkspaceClicked = onWorkspaceClicked,
+            onServerClicked = onServerClicked,
+            onServerBackClicked = onServerBackClicked,
+            onAddProjectClicked = onAddProjectClicked,
+            onManageServerClicked = onManageServerClicked,
             onAddWorkspaceClicked = onAddWorkspaceClicked,
-            onDeleteWorkspaceClicked = onDeleteWorkspaceClicked,
         )
-
-        if (!SquircleTheme.colors.isDark) {
-            VerticalDivider()
-        }
-
+    } else {
         ScaffoldSuite(
             topBar = {
                 ExplorerToolbar(

@@ -49,9 +49,9 @@ import com.blacksquircle.ui.feature.settings.internal.SettingsComponent
 import com.blacksquircle.ui.ds.R as UiR
 
 private const val PRIVACY_POLICY_URL =
-    "https://github.com/massivemadness/Squircle-CE/blob/master/PRIVACY-POLICY.md"
-private const val TRANSLATION_PLATFORM_URL = "https://crowdin.com/project/squircle-ce"
-private const val CONTRIBUTE_PROJECT_URL = "https://github.com/massivemadness/Squircle-CE"
+    "https://github.com/massivemadness/zircle/blob/master/PRIVACY-POLICY.md"
+private const val TRANSLATION_PLATFORM_URL = "https://crowdin.com/project/zircle"
+private const val CONTRIBUTE_PROJECT_URL = "https://github.com/massivemadness/zircle"
 
 @Composable
 internal fun AboutHeaderScreen(

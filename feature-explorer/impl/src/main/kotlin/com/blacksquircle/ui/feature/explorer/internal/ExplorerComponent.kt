@@ -30,6 +30,8 @@ import com.blacksquircle.ui.feature.explorer.ui.create.CreateFileViewModel
 import com.blacksquircle.ui.feature.explorer.ui.delete.DeleteFileViewModel
 import com.blacksquircle.ui.feature.explorer.ui.explorer.ExplorerViewModel
 import com.blacksquircle.ui.feature.explorer.ui.permissions.PermissionViewModel
+import com.blacksquircle.ui.feature.explorer.ui.projects.EditRemoteProjectViewModel
+import com.blacksquircle.ui.feature.explorer.ui.projects.ProjectsViewModel
 import com.blacksquircle.ui.feature.explorer.ui.properties.PropertiesViewModel
 import com.blacksquircle.ui.feature.explorer.ui.rename.RenameFileViewModel
 import com.blacksquircle.ui.feature.explorer.ui.task.TaskService
@@ -78,6 +80,8 @@ internal interface ExplorerComponent {
     fun inject(factory: AddWorkspaceViewModel.Factory)
     fun inject(factory: DeleteWorkspaceViewModel.Factory)
     fun inject(factory: LocalWorkspaceViewModel.Factory)
+    fun inject(factory: ProjectsViewModel.Factory)
+    fun inject(factory: EditRemoteProjectViewModel.Factory)
 
     @Component.Factory
     interface Factory {

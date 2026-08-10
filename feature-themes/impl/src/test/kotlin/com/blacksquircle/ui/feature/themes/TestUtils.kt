@@ -24,7 +24,7 @@ private const val STUB_COLOR_INT = 0x000000
 internal fun createThemeModel(
     uuid: String = "1",
     name: String = "Darcula",
-    author: String = "Squircle CE",
+    author: String = "Zircle",
     isExternal: Boolean = true,
 ): ThemeModel {
     return ThemeModel(

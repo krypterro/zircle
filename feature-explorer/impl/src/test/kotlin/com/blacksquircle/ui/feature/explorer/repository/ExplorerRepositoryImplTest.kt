@@ -18,6 +18,7 @@ package com.blacksquircle.ui.feature.explorer.repository
 
 import android.content.Context
 import com.blacksquircle.ui.core.database.dao.workspace.WorkspaceDao
+import com.blacksquircle.ui.core.database.entity.workspace.WorkspaceEntity
 import com.blacksquircle.ui.core.extensions.PermissionException
 import com.blacksquircle.ui.core.extensions.isStorageAccessGranted
 import com.blacksquircle.ui.core.settings.SettingsManager
@@ -32,8 +33,13 @@ import com.blacksquircle.ui.feature.explorer.data.workspace.ServerWorkspaceSourc
 import com.blacksquircle.ui.feature.explorer.data.workspace.UserWorkspaceSource
 import com.blacksquircle.ui.feature.explorer.defaultWorkspaces
 import com.blacksquircle.ui.feature.explorer.domain.model.TaskType
+import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceType
 import com.blacksquircle.ui.feature.git.api.interactor.GitInteractor
+import com.blacksquircle.ui.feature.servers.api.interactor.ServerInteractor
 import com.blacksquircle.ui.filesystem.base.Filesystem
+import com.blacksquircle.ui.filesystem.base.model.AuthMethod
+import com.blacksquircle.ui.filesystem.base.model.ServerConfig
+import com.blacksquircle.ui.filesystem.base.model.ServerType
 import com.blacksquircle.ui.filesystem.local.LocalFilesystem
 import com.blacksquircle.ui.test.provider.TestDispatcherProvider
 import io.mockk.coEvery
@@ -61,6 +67,7 @@ class ExplorerRepositoryImplTest {
     private val defaultWorkspaceSource = mockk<DefaultWorkspaceSource>(relaxed = true)
     private val userWorkspaceSource = mockk<UserWorkspaceSource>(relaxed = true)
     private val serverWorkspaceSource = mockk<ServerWorkspaceSource>(relaxed = true)
+    private val serverInteractor = mockk<ServerInteractor>(relaxed = true)
     private val context = mockk<Context>(relaxed = true)
 
     private val filesystem = mockk<Filesystem>(relaxed = true)
@@ -77,6 +84,7 @@ class ExplorerRepositoryImplTest {
         defaultWorkspaceSource = defaultWorkspaceSource,
         userWorkspaceSource = userWorkspaceSource,
         serverWorkspaceSource = serverWorkspaceSource,
+        serverInteractor = serverInteractor,
         context = context
     )
 
@@ -134,6 +142,41 @@ class ExplorerRepositoryImplTest {
         // Then
         assertEquals(children, fileList)
         verify(exactly = 1) { filesystem.listFiles(parent) }
+    }
+
+    @Test
+    fun `When creating remote project Then persist server filesystem identity`() = runTest {
+        // Given
+        val serverUuid = "server-1"
+        val server = ServerConfig(
+            uuid = serverUuid,
+            scheme = ServerType.SFTP,
+            name = "Production",
+            address = "example.com",
+            port = 22,
+            initialDir = "/",
+            authMethod = AuthMethod.PASSWORD,
+            username = "deploy",
+            password = null,
+            keyId = null,
+            passphrase = null,
+        )
+        val workspace = slot<WorkspaceEntity>()
+        coEvery { serverInteractor.loadServer(serverUuid) } returns server
+        coEvery { workspaceDao.insert(capture(workspace)) } returns 1
+
+        // When
+        explorerRepository.upsertRemoteProject(
+            uuid = null,
+            serverUuid = serverUuid,
+            name = "Website",
+            remotePath = "/var/www/site",
+        )
+
+        // Then
+        assertEquals(WorkspaceType.SERVER.value, workspace.captured.type)
+        assertEquals(serverUuid, workspace.captured.filesystemUuid)
+        assertEquals("sftp:///var/www/site", workspace.captured.fileUri)
     }
 
     @Test

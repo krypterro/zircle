@@ -38,7 +38,8 @@ class ApplicationModulePlugin : Plugin<Project> {
 
                 defaultConfig {
                     minSdk = BuildSettings.Versions.MIN_SDK
-                    targetSdk = BuildSettings.Versions.TARGET_SDK
+                    targetSdk = (findProperty("targetSdk") as String?)?.toIntOrNull()
+                        ?: BuildSettings.Versions.TARGET_SDK
 
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 }

@@ -31,6 +31,8 @@ import com.blacksquircle.ui.core.settings.SettingsManager.Companion.KEY_SORT_MOD
 import com.blacksquircle.ui.feature.editor.api.interactor.EditorInteractor
 import com.blacksquircle.ui.feature.editor.api.provider.FileIconProvider
 import com.blacksquircle.ui.feature.explorer.R
+import com.blacksquircle.ui.feature.explorer.api.navigation.EditRemoteProjectRoute
+import com.blacksquircle.ui.feature.explorer.api.navigation.ProjectsRoute
 import com.blacksquircle.ui.feature.explorer.api.navigation.AddWorkspaceRoute
 import com.blacksquircle.ui.feature.explorer.api.navigation.CloneRepoRoute
 import com.blacksquircle.ui.feature.explorer.api.navigation.CompressFileRoute
@@ -75,6 +77,7 @@ import com.blacksquircle.ui.filesystem.base.exception.SplitArchiveException
 import com.blacksquircle.ui.filesystem.base.exception.UnsupportedArchiveException
 import com.blacksquircle.ui.filesystem.base.model.AuthMethod
 import com.blacksquircle.ui.filesystem.base.model.FileType
+import com.blacksquircle.ui.filesystem.base.model.ServerConfig
 import com.blacksquircle.ui.navigation.api.Navigator
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -114,6 +117,8 @@ internal class ExplorerViewModel @Inject constructor(
     private var taskType: TaskType = TaskType.CREATE
     private var taskBuffer: List<FileNode> = emptyList()
     private var workspaces: List<WorkspaceModel> = emptyList()
+    private var servers = emptyList<ServerConfig>()
+    private var selectedServerUuid: String? = null
     private var selectedWorkspace: WorkspaceModel? = null
     private var searchQuery: String = ""
 
@@ -124,6 +129,7 @@ internal class ExplorerViewModel @Inject constructor(
 
     init {
         loadWorkspaces()
+        loadServers()
         registerOnPreferenceChangeListeners()
     }
 
@@ -133,11 +139,15 @@ internal class ExplorerViewModel @Inject constructor(
     }
 
     fun onBackClicked() {
-        if (selectedNodes.isNotEmpty()) {
+        if (selectedServerUuid != null) {
+            onServerBackClicked()
+        } else if (selectedNodes.isNotEmpty()) {
             selectedNodes = emptyList()
             _viewState.update {
                 it.copy(selectedNodes = selectedNodes)
             }
+        } else if (!viewState.value.showWorkspaceSwitcher) {
+            _viewState.update { it.copy(showWorkspaceSwitcher = true) }
         } else {
             viewModelScope.launch {
                 _viewEvent.send(ExplorerViewEvent.CloseDrawer)
@@ -148,6 +158,7 @@ internal class ExplorerViewModel @Inject constructor(
     fun onWorkspaceClicked(workspace: WorkspaceModel) {
         viewModelScope.launch {
             try {
+                _viewState.update { it.copy(showWorkspaceSwitcher = false) }
                 if (workspace.uuid == selectedWorkspace?.uuid) {
                     return@launch
                 }
@@ -173,6 +184,7 @@ internal class ExplorerViewModel @Inject constructor(
                 _viewState.update {
                     it.copy(
                         selectedWorkspace = selectedWorkspace,
+                        showWorkspaceSwitcher = false,
                         fileNodes = listOf(rootNode),
                     )
                 }
@@ -184,6 +196,24 @@ internal class ExplorerViewModel @Inject constructor(
                 _viewEvent.send(ViewEvent.Toast(e.message.orEmpty()))
             }
         }
+    }
+
+    fun onServerClicked(serverUuid: String) {
+        selectedServerUuid = serverUuid
+        _viewState.update { it.copy(selectedServerUuid = serverUuid) }
+    }
+
+    fun onServerBackClicked() {
+        selectedServerUuid = null
+        _viewState.update { it.copy(selectedServerUuid = null) }
+    }
+
+    fun onAddRemoteProjectClicked() {
+        selectedServerUuid?.let { navigator.navigate(EditRemoteProjectRoute(serverUuid = it)) }
+    }
+
+    fun onManageServerClicked() {
+        navigator.navigate(ProjectsRoute)
     }
 
     fun onAddWorkspaceClicked() {
@@ -198,8 +228,10 @@ internal class ExplorerViewModel @Inject constructor(
             }
 
             WorkspaceType.SERVER -> {
-                val screen = ServerDetailsRoute(workspace.uuid)
-                navigator.navigate(screen)
+                if (!workspace.uuid.startsWith("legacy-server:")) {
+                    val screen = DeleteWorkspaceRoute(workspace.uuid, workspace.name)
+                    navigator.navigate(screen)
+                }
             }
 
             else -> Unit
@@ -558,7 +590,7 @@ internal class ExplorerViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 selectedWorkspace?.let { workspace ->
-                    serverInteractor.authenticate(workspace.uuid, credentials)
+                    serverInteractor.authenticate(workspace.defaultLocation.filesystemUuid, credentials)
                     val rootNode = cache[NodeKey.Root]?.firstOrNull()
                     if (rootNode != null) {
                         loadFiles(rootNode)
@@ -882,6 +914,15 @@ internal class ExplorerViewModel @Inject constructor(
         }
     }
 
+    private fun loadServers() {
+        viewModelScope.launch {
+            serverInteractor.flowAll().collect { configs ->
+                servers = configs
+                _viewState.update { it.copy(servers = configs) }
+            }
+        }
+    }
+
     private fun loadWorkspaces() {
         viewModelScope.launch {
             try {
@@ -909,6 +950,8 @@ internal class ExplorerViewModel @Inject constructor(
                     _viewState.update {
                         it.copy(
                             workspaces = workspaces,
+                            servers = servers,
+                            selectedServerUuid = selectedServerUuid,
                             selectedWorkspace = selectedWorkspace,
                             searchQuery = searchQuery,
                             showHidden = showHidden,

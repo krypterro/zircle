@@ -16,12 +16,14 @@
 
 package com.blacksquircle.ui.feature.explorer.workspace
 
+import com.blacksquircle.ui.core.database.dao.workspace.WorkspaceDao
 import com.blacksquircle.ui.feature.explorer.data.workspace.ServerWorkspaceSource
 import com.blacksquircle.ui.feature.servers.api.interactor.ServerInteractor
 import com.blacksquircle.ui.filesystem.base.model.AuthMethod
 import com.blacksquircle.ui.filesystem.base.model.ServerConfig
 import com.blacksquircle.ui.filesystem.base.model.ServerType
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import junit.framework.TestCase.assertEquals
 import kotlinx.coroutines.flow.first
@@ -32,6 +34,7 @@ import org.junit.Test
 class ServerWorkspaceSourceTest {
 
     private val serverInteractor = mockk<ServerInteractor>(relaxed = true)
+    private val workspaceDao = mockk<WorkspaceDao>(relaxed = true)
 
     private lateinit var serverWorkspaceSource: ServerWorkspaceSource
 
@@ -53,14 +56,16 @@ class ServerWorkspaceSourceTest {
             passphrase = null,
         )
         coEvery { serverInteractor.flowAll() } returns flowOf(listOf(server))
+        every { workspaceDao.flowAll() } returns flowOf(emptyList())
 
-        serverWorkspaceSource = ServerWorkspaceSource(serverInteractor)
+        serverWorkspaceSource = ServerWorkspaceSource(serverInteractor, workspaceDao)
 
         // When
         val workspaces = serverWorkspaceSource.workspaceFlow.first()
 
         // Then
         assertEquals(1, workspaces.size)
-        assertEquals(workspaces[0].uuid, serverId)
+        assertEquals("legacy-server:$serverId", workspaces[0].uuid)
+        assertEquals(serverId, workspaces[0].defaultLocation.filesystemUuid)
     }
 }

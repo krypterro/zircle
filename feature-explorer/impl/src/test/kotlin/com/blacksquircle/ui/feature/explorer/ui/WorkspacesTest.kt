@@ -26,7 +26,10 @@ import com.blacksquircle.ui.feature.explorer.data.manager.TaskManager
 import com.blacksquircle.ui.feature.explorer.data.node.async.AsyncNodeBuilder
 import com.blacksquircle.ui.feature.explorer.defaultWorkspaces
 import com.blacksquircle.ui.feature.explorer.domain.model.TaskType
+import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceModel
+import com.blacksquircle.ui.feature.explorer.domain.model.WorkspaceType
 import com.blacksquircle.ui.feature.explorer.domain.repository.ExplorerRepository
+import com.blacksquircle.ui.filesystem.base.model.FileModel
 import com.blacksquircle.ui.feature.explorer.ui.explorer.ExplorerViewModel
 import com.blacksquircle.ui.feature.explorer.ui.explorer.model.FileNode
 import com.blacksquircle.ui.feature.servers.api.interactor.ServerInteractor
@@ -219,6 +222,30 @@ class WorkspacesTest {
         assertEquals(fallbackWorkspace, viewModel.viewState.value.selectedWorkspace)
         coVerify(exactly = 1) { explorerRepository.loadWorkspaces() }
         coVerify(exactly = 1) { explorerRepository.selectWorkspace(fallbackWorkspace) }
+    }
+
+    @Test
+    fun `When authenticating remote project Then use its server filesystem UUID`() = runTest {
+        // Given
+        val project = WorkspaceModel(
+            uuid = "project-uuid",
+            name = "Client portal",
+            type = WorkspaceType.SERVER,
+            defaultLocation = FileModel(
+                fileUri = "sftp:///var/www/client",
+                filesystemUuid = "server-uuid",
+                isDirectory = true,
+            ),
+        )
+        every { explorerRepository.currentWorkspace } returns project
+        coEvery { explorerRepository.loadWorkspaces() } returns flowOf(listOf(project))
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.onCredentialsEntered("secret")
+
+        // Then
+        coVerify(exactly = 1) { serverInteractor.authenticate("server-uuid", "secret") }
     }
 
     private fun createViewModel(): ExplorerViewModel {

@@ -30,7 +30,7 @@ internal object ThemeMapper {
         return ThemeModel(
             uuid = assetsTheme.themeId,
             name = assetsTheme.themeName,
-            author = "Squircle CE",
+            author = "Zircle",
             colors = when (assetsTheme) {
                 AssetsTheme.THEME_DARCULA -> EditorTheme.DARCULA
                 AssetsTheme.THEME_ECLIPSE -> EditorTheme.ECLIPSE

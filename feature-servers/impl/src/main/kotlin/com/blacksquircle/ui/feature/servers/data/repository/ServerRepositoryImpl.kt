@@ -19,6 +19,7 @@ package com.blacksquircle.ui.feature.servers.data.repository
 import android.content.Context
 import android.net.Uri
 import com.blacksquircle.ui.core.database.dao.server.ServerDao
+import com.blacksquircle.ui.core.database.dao.workspace.WorkspaceDao
 import com.blacksquircle.ui.core.files.Directories
 import com.blacksquircle.ui.core.provider.coroutine.DispatcherProvider
 import com.blacksquircle.ui.core.settings.SettingsManager
@@ -37,6 +38,7 @@ internal class ServerRepositoryImpl(
     private val settingsManager: SettingsManager,
     private val dispatcherProvider: DispatcherProvider,
     private val serverDao: ServerDao,
+    private val workspaceDao: WorkspaceDao,
     private val context: Context,
 ) : ServerRepository {
 
@@ -97,6 +99,7 @@ internal class ServerRepositoryImpl(
                 settingsManager.remove(SettingsManager.KEY_WORKSPACE)
             }
             ServerCredentials.remove(serverConfig.uuid)
+            workspaceDao.deleteServerProjects(serverConfig.uuid)
             serverDao.delete(serverConfig.uuid)
         }
     }
