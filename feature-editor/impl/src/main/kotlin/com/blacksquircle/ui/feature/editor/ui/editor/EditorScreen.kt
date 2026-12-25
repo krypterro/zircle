@@ -140,6 +140,7 @@ internal fun EditorScreen(
         onNextMatchClicked = viewModel::onNextMatchClicked,
         onReplaceMatchClicked = viewModel::onReplaceMatchClicked,
         onReplaceAllClicked = viewModel::onReplaceAllClicked,
+        onFormatClicked = viewModel::onFormatClicked,
         onForceSyntaxClicked = viewModel::onForceSyntaxClicked,
         onInsertColorClicked = viewModel::onInsertColorClicked,
         onFetchClicked = viewModel::onFetchClicked,
@@ -294,6 +295,7 @@ private fun EditorScreen(
     onNextMatchClicked: () -> Unit = {},
     onReplaceMatchClicked: () -> Unit = {},
     onReplaceAllClicked: () -> Unit = {},
+    onFormatClicked: () -> Unit = {},
     onForceSyntaxClicked: () -> Unit = {},
     onInsertColorClicked: () -> Unit = {},
     onFetchClicked: () -> Unit = {},
@@ -335,6 +337,7 @@ private fun EditorScreen(
                 onUndoClicked = onUndoClicked,
                 onRedoClicked = onRedoClicked,
                 onFindClicked = onToggleFindClicked,
+                onFormatClicked = onFormatClicked,
                 onForceSyntaxClicked = onForceSyntaxClicked,
                 onInsertColorClicked = onInsertColorClicked,
                 onFetchClicked = onFetchClicked,
@@ -418,6 +421,7 @@ private fun EditorScreen(
             if (!isError && !isLoading && content != null) {
                 key(currentDocument.document.uuid) {
                     CodeEditor(
+                        documentUuid = currentDocument.document.uuid,
                         content = currentDocument.content,
                         language = currentDocument.document.language,
                         settings = viewState.settings,

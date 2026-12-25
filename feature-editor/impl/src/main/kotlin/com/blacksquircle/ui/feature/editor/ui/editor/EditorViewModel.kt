@@ -35,6 +35,7 @@ import com.blacksquircle.ui.feature.editor.api.navigation.ConfirmExitRoute
 import com.blacksquircle.ui.feature.editor.api.navigation.ForceSyntaxRoute
 import com.blacksquircle.ui.feature.editor.api.navigation.GoToLineRoute
 import com.blacksquircle.ui.feature.editor.api.navigation.InsertColorRoute
+import com.blacksquircle.ui.feature.editor.domain.formatter.CodeFormatter
 import com.blacksquircle.ui.feature.editor.domain.interactor.LanguageInteractor
 import com.blacksquircle.ui.feature.editor.domain.model.DocumentModel
 import com.blacksquircle.ui.feature.editor.domain.repository.DocumentRepository
@@ -64,6 +65,7 @@ import com.blacksquircle.ui.feature.terminal.api.navigation.TerminalRoute
 import com.blacksquircle.ui.filesystem.base.model.FileModel
 import com.blacksquircle.ui.navigation.api.Navigator
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
@@ -74,6 +76,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 import javax.inject.Inject
@@ -689,6 +692,53 @@ internal class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             val command = EditorCommand.GoToLine(lineNumber)
             _viewEvent.send(EditorViewEvent.Command(command))
+        }
+    }
+
+    fun onFormatClicked() {
+        if (selectedPosition !in documents.indices || settings.readOnly) {
+            return
+        }
+        val documentState = documents[selectedPosition]
+        val language = documentState.document.language
+        if (!CodeFormatter.supports(language)) {
+            viewModelScope.launch {
+                val message = stringProvider.getString(R.string.editor_toast_format_unsupported)
+                _viewEvent.send(ViewEvent.Toast(message))
+            }
+            return
+        }
+        val content = documentState.content ?: return
+        val documentVersion = content.documentVersion
+        val original = content.toString()
+
+        viewModelScope.launch {
+            try {
+                val formatted = withContext(Dispatchers.Default) {
+                    CodeFormatter.format(
+                        language = language,
+                        source = original,
+                        tabWidth = settings.tabWidth,
+                        useSpaces = settings.useSpacesInsteadOfTabs,
+                    )
+                }
+                if (formatted != original) {
+                    val command = EditorCommand.ApplyFormatted(
+                        documentUuid = documentState.document.uuid,
+                        documentVersion = documentVersion,
+                        original = original,
+                        formatted = formatted,
+                    )
+                    _viewEvent.send(EditorViewEvent.Command(command))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, e.message)
+                val detail = e.message ?: e::class.java.simpleName
+                val message = stringProvider.getString(R.string.editor_toast_format_failed, detail)
+                _viewEvent.send(ViewEvent.Toast(message))
+            }
         }
     }
 

@@ -23,4 +23,5 @@ internal data class GrammarModel(
     val grammar: String,
     val languageConfiguration: String,
     val embeddedLanguages: Map<String, String>,
+    val hidden: Boolean = false,
 )

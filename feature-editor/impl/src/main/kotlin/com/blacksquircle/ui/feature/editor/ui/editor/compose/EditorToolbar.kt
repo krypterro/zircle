@@ -61,6 +61,7 @@ internal fun EditorToolbar(
     onUndoClicked: () -> Unit = {},
     onRedoClicked: () -> Unit = {},
     onFindClicked: () -> Unit = {},
+    onFormatClicked: () -> Unit = {},
     onForceSyntaxClicked: () -> Unit = {},
     onInsertColorClicked: () -> Unit = {},
     onFetchClicked: () -> Unit = {},
@@ -163,6 +164,7 @@ internal fun EditorToolbar(
                     ToolsMenu(
                         expanded = menuType == MenuType.TOOLS,
                         onDismiss = { menuType = null },
+                        onFormatClicked = { menuType = null; onFormatClicked() },
                         onForceSyntaxClicked = { menuType = null; onForceSyntaxClicked() },
                         onInsertColorClicked = { menuType = null; onInsertColorClicked() },
                     )

@@ -33,4 +33,6 @@ internal data class GrammarData(
     val languageConfiguration: String? = null,
     @SerialName("embeddedLanguages")
     val embeddedLanguages: Map<String, String>? = null,
+    @SerialName("hidden")
+    val hidden: Boolean? = null,
 )

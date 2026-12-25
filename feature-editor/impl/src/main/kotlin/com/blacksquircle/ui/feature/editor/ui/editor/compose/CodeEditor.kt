@@ -46,6 +46,7 @@ import io.github.rosemoe.sora.widget.subscribeAlways
 
 @Composable
 internal fun CodeEditor(
+    documentUuid: String,
     content: Content,
     language: String,
     settings: EditorSettings,
@@ -127,6 +128,27 @@ internal fun CodeEditor(
                 is EditorCommand.DeleteLine -> view.deleteLine()
                 is EditorCommand.DuplicateLine -> view.duplicateLine()
                 is EditorCommand.ToggleCase -> view.toggleCase()
+                is EditorCommand.ApplyFormatted -> {
+                    if (documentUuid == command.documentUuid &&
+                        view.text.documentVersion == command.documentVersion &&
+                        view.text.toString() == command.original
+                    ) {
+                        val leftOffset = mapFormattedOffset(
+                            command.original,
+                            command.formatted,
+                            view.text.cursor.left,
+                        )
+                        val rightOffset = mapFormattedOffset(
+                            command.original,
+                            command.formatted,
+                            view.text.cursor.right,
+                        )
+                        view.text.replace(0, view.text.length, command.formatted)
+                        val left = view.text.indexer.getCharPosition(leftOffset)
+                        val right = view.text.indexer.getCharPosition(rightOffset)
+                        view.setSelectionRegion(left.line, left.column, right.line, right.column)
+                    }
+                }
                 is EditorCommand.FoldAll -> view.setAllFolds(true)
                 is EditorCommand.UnfoldAll -> view.setAllFolds(false)
 
@@ -198,6 +220,35 @@ internal fun CodeEditor(
                     }
                 }
             }
+        }
+    }
+}
+
+internal fun mapFormattedOffset(original: String, formatted: String, offset: Int): Int {
+    val boundedOffset = offset.coerceIn(0, original.length)
+    val prefixLength = original.commonPrefixWith(formatted).length
+    val maxSuffix = minOf(original.length - prefixLength, formatted.length - prefixLength)
+    var suffixLength = 0
+    while (suffixLength < maxSuffix &&
+        original[original.lastIndex - suffixLength] == formatted[formatted.lastIndex - suffixLength]
+    ) {
+        suffixLength++
+    }
+
+    val originalChangeEnd = original.length - suffixLength
+    val formattedChangeEnd = formatted.length - suffixLength
+    return when {
+        boundedOffset <= prefixLength -> boundedOffset
+        boundedOffset >= originalChangeEnd ->
+            (boundedOffset + formatted.length - original.length).coerceIn(0, formatted.length)
+        originalChangeEnd == prefixLength -> prefixLength
+        else -> {
+            val relative = boundedOffset - prefixLength
+            val originalSpan = originalChangeEnd - prefixLength
+            val formattedSpan = formattedChangeEnd - prefixLength
+            (prefixLength + relative.toLong() * formattedSpan / originalSpan)
+                .toInt()
+                .coerceIn(0, formatted.length)
         }
     }
 }

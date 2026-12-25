@@ -73,7 +73,7 @@
 					},
 					"patterns": [
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -208,7 +208,7 @@
 					"contentName": "meta.trait.body.php",
 					"patterns": [
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				}
@@ -252,7 +252,7 @@
 							"include": "#class-constant"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				}
@@ -313,7 +313,7 @@
 							"include": "#class-constant"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				}
@@ -384,7 +384,7 @@
 							"include": "#named-arguments"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -411,7 +411,7 @@
 							"include": "#class-constant"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				}
@@ -450,7 +450,7 @@
 			"name": "meta.include.php",
 			"patterns": [
 				{
-					"include": "$self"
+					"include": "source.php"
 				}
 			]
 		},
@@ -880,7 +880,7 @@
 			"name": "meta.array.php",
 			"patterns": [
 				{
-					"include": "$self"
+					"include": "source.php"
 				}
 			]
 		},
@@ -1054,7 +1054,7 @@
 			},
 			"patterns": [
 				{
-					"include": "$self"
+					"include": "source.php"
 				}
 			]
 		},
@@ -1073,7 +1073,7 @@
 			},
 			"patterns": [
 				{
-					"include": "$self"
+					"include": "source.php"
 				}
 			]
 		},
@@ -1092,7 +1092,7 @@
 			},
 			"patterns": [
 				{
-					"include": "$self"
+					"include": "source.php"
 				}
 			]
 		},
@@ -1180,7 +1180,7 @@
 							"include": "#named-arguments"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -1635,7 +1635,7 @@
 							"include": "#named-arguments"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -1676,7 +1676,7 @@
 							"include": "#named-arguments"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -2455,7 +2455,7 @@
 					},
 					"patterns": [
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -2562,7 +2562,7 @@
 					},
 					"patterns": [
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -2591,7 +2591,7 @@
 							"include": "#named-arguments"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -2706,7 +2706,7 @@
 					},
 					"patterns": [
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -3028,7 +3028,7 @@
 							"include": "#named-arguments"
 						},
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				},
@@ -3741,7 +3741,7 @@
 							},
 							"patterns": [
 								{
-									"include": "$self"
+									"include": "source.php"
 								}
 							]
 						},
@@ -3755,7 +3755,7 @@
 							"end": "(?=}|\\?>)",
 							"patterns": [
 								{
-									"include": "$self"
+									"include": "source.php"
 								}
 							]
 						}
@@ -3798,7 +3798,7 @@
 							},
 							"patterns": [
 								{
-									"include": "$self"
+									"include": "source.php"
 								}
 							]
 						},
@@ -3816,7 +3816,7 @@
 									"name": "keyword.definition.arrow.php"
 								},
 								{
-									"include": "$self"
+									"include": "source.php"
 								}
 							]
 						}
@@ -3980,7 +3980,7 @@
 					},
 					"patterns": [
 						{
-							"include": "$self"
+							"include": "source.php"
 						}
 					]
 				}
@@ -4010,14 +4010,14 @@
 						"1": {
 							"patterns": [
 								{
-									"include": "$self"
+									"include": "source.php"
 								}
 							]
 						}
 					}
 				},
 				{
-					"include": "$self"
+					"include": "source.php"
 				}
 			]
 		},

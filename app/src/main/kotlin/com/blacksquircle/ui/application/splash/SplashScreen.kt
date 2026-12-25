@@ -51,7 +51,7 @@ internal fun SplashScreen() {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Color(0xFF001D2A))
             .pointerInput(Unit) { /* no-op */ },
     ) {
         Icon(

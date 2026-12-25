@@ -27,6 +27,12 @@ internal sealed class EditorCommand {
     data object DeleteLine : EditorCommand()
     data object DuplicateLine : EditorCommand()
     data object ToggleCase : EditorCommand()
+    data class ApplyFormatted(
+        val documentUuid: String,
+        val documentVersion: Long,
+        val original: String,
+        val formatted: String,
+    ) : EditorCommand()
     data object FoldAll : EditorCommand()
     data object UnfoldAll : EditorCommand()
 

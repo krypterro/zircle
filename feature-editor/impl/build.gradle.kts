@@ -53,6 +53,7 @@ dependencies {
     implementation(project(":filesystems:filesystem-saf"))
 
     implementation(libs.calvin.reorderable)
+    implementation(libs.kotlinx.serialization)
     implementation(libs.sora.editor)
     implementation(libs.sora.textmate)
 

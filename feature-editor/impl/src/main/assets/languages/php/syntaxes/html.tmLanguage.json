@@ -1,0 +1,89 @@
+{
+  "information_for_contributors": [
+    "Derived from the VS Code PHP HTML wrapper grammar.",
+    "PHP tokens are restricted to PHP tags so ordinary HTML text is not colored as PHP code."
+  ],
+  "name": "PHP",
+  "scopeName": "text.html.php",
+  "injections": {
+    "text.html.php - (meta.embedded | meta.tag), L:((text.html.php meta.tag) - (meta.embedded.block.php | meta.embedded.line.php)), L:(source.js - (meta.embedded.block.php | meta.embedded.line.php)), L:(source.css - (meta.embedded.block.php | meta.embedded.line.php))": {
+      "patterns": [
+        {
+          "include": "#php-tag"
+        }
+      ]
+    }
+  },
+  "patterns": [
+    {
+      "begin": "\\A#!",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.comment.php"
+        }
+      },
+      "end": "$",
+      "name": "comment.line.shebang.php"
+    },
+    {
+      "include": "#php-tag"
+    },
+    {
+      "include": "text.html.basic"
+    }
+  ],
+  "repository": {
+    "php-tag": {
+      "patterns": [
+        {
+          "begin": "<\\?(?i:php|=)?(?![^?]*\\?>)",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.begin.php"
+            }
+          },
+          "end": "(\\?)>",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.end.php"
+            },
+            "1": {
+              "name": "source.php"
+            }
+          },
+          "name": "meta.embedded.block.php",
+          "contentName": "source.php",
+          "patterns": [
+            {
+              "include": "source.php"
+            }
+          ]
+        },
+        {
+          "begin": "<\\?(?i:php|=)?",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.begin.php"
+            }
+          },
+          "end": "(\\?)>",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.end.php"
+            },
+            "1": {
+              "name": "source.php"
+            }
+          },
+          "name": "meta.embedded.line.php",
+          "contentName": "source.php",
+          "patterns": [
+            {
+              "include": "source.php"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -236,12 +236,28 @@
   {
     "name": "php",
     "displayName": "PHP",
-    "scopeName": "source.php",
-    "grammar": "languages/php/syntaxes/php.tmLanguage.json",
+    "scopeName": "text.html.php",
+    "grammar": "languages/php/syntaxes/html.tmLanguage.json",
     "languageConfiguration": "languages/php/language-configuration.json",
     "embeddedLanguages": {
       "text.html": "html",
-      "source.php": "php",
+      "source.php": "php-source",
+      "source.sql": "sql",
+      "text.xml": "xml",
+      "source.js": "javascript",
+      "source.json": "json",
+      "source.css": "css"
+    }
+  },
+  {
+    "name": "php-source",
+    "displayName": "PHP Source",
+    "scopeName": "source.php",
+    "grammar": "languages/php/syntaxes/php.tmLanguage.json",
+    "languageConfiguration": "languages/php/language-configuration.json",
+    "hidden": true,
+    "embeddedLanguages": {
+      "text.html": "html",
       "source.sql": "sql",
       "text.xml": "xml",
       "source.js": "javascript",

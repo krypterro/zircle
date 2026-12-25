@@ -48,6 +48,7 @@
     <string name="editor_menu_find_replace_all">Replace All</string>
 
     <string name="editor_menu_tools">Tools</string>
+    <string name="editor_menu_tools_format">Format</string>
     <string name="editor_menu_tools_force_syntax">Force Syntax</string>
     <string name="editor_menu_tools_insert_color">Insert Color</string>
 
@@ -65,6 +66,8 @@
     <string name="editor_empty_view_title">No open files</string>
 
     <string name="editor_toast_file_saved">Saved</string>
+    <string name="editor_toast_format_unsupported">Formatting is not available for this syntax</string>
+    <string name="editor_toast_format_failed">Could not format: %1$s</string>
     <string name="editor_toast_git_invalid_credentials">Git requires configuration in settings</string>
 
     <string name="editor_goto_line_dialog_title">Go to Line…</string>

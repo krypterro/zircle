@@ -34,6 +34,7 @@ internal object GrammarMapper {
             grammar = grammarData.grammar.orEmpty(),
             languageConfiguration = grammarData.languageConfiguration.orEmpty(),
             embeddedLanguages = grammarData.embeddedLanguages.orEmpty(),
+            hidden = grammarData.hidden ?: false,
         )
     }
 

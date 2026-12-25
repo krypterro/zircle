@@ -34,6 +34,7 @@ class GrammarMapperTest {
             grammar = "/storage/emulated/0/grammar.json",
             languageConfiguration = "/storage/emulated/0/config.json",
             embeddedLanguages = mapOf("source.js" to "JavaScript"),
+            hidden = true,
         )
         val expected = GrammarModel(
             name = "html",
@@ -42,6 +43,7 @@ class GrammarMapperTest {
             grammar = "/storage/emulated/0/grammar.json",
             languageConfiguration = "/storage/emulated/0/config.json",
             embeddedLanguages = mapOf("source.js" to "JavaScript"),
+            hidden = true,
         )
 
         // When
