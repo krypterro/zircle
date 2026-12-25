@@ -36,4 +36,4 @@ Easily select, delete, or duplicate lines with convenient editing options.
 Choose from a variety of themes that match your preferred coding environment.
 
 <b>• Open Source</b>
-Explore and contribute: <u>https://github.com/massivemadness/zircle</u>
+Explore and contribute: <u>https://github.com/krypterro/zircle</u>

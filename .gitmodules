@@ -1,4 +1,4 @@
 [submodule "sora-editor"]
 	path = sora-editor
-	url = ssh://git@git.zino.mx:2222/zino/zircle-sora-editor.git
+	url = ../zircle-sora-editor.git
 	shallow = true

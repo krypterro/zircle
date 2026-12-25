@@ -1,212 +1,166 @@
 # Zircle
 
-<img src="https://git.zino.mx/zinomx/zircle/raw/branch/master/.github/images/repository-icon.png" alt="Zircle" width="120" align="left">
+<img src=".github/images/repository-icon.png" alt="Zircle" width="120" align="left">
 
-<b>Zircle</b> is a fast and free multi-language code editor for Android.
+**Zircle** is an improved, **entirely open-source** code editor and file manager for Android — a fork of [Squircle CE](https://github.com/massivemadness/Squircle-CE) with **code folding**, **project tabs**, and **improved SFTP** remote-project management.
 
-This repository contains the complete source code and the build instructions for the project.  
-You can contribute by reporting issues, suggesting features, or submitting pull requests.
+Over 30 programming languages, syntax highlighting, code completion, Git integration, selectable editor themes, unlimited undo/redo, and SFTP/FTP(S) file access — on top of the solid Squircle CE foundation.
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE) [![Platform](https://img.shields.io/badge/Platform-Android%207.0%2B-brightgreen.svg)](#building-from-source) [![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF.svg)](https://kotlinlang.org)
 
-## Build instructions
+## What Zircle adds over Squircle CE
 
-### Prerequisites
+### Code folding
 
-* At least **1,11GB** of free disk space: **144,7MB** for source codes and around **965,3MB** for
-  files generated after building all variants
-* **4GB** of RAM
-* **macOS** or **Linux**-based operating system. **Windows** platform is supported by
-  using [Git Bash](https://gitforwindows.org/).
+- Fold-aware editor layout, rendering, and touch handling in the forked `sora-editor` engine, with gutter fold arrows and a `CodeFoldManager`.
+- **Edit → Fold All / Unfold All**.
+- Keyboard shortcuts **Ctrl+Shift+[** (fold all) and **Ctrl+Shift+]** (unfold all).
+- Toggle under **Settings → Editor → Code Folding**.
+- Works in line-break mode; Word Wrap auto-unfolds.
+- Unit-tested (`CodeFoldManagerTest` in the editor submodule).
 
-### Building
+### Project tabs and remote projects
 
-1. `$ git clone --recursive https://git.zino.mx/zinomx/zircle.git zircle`
-   — clone **Zircle** with submodules
-2. In case you forgot the `--recursive` flag, `cd` into `zircle` directory
-   and: `$ git submodule init && git submodule update --init --recursive --depth=1`
-3. Create `local.properties` file with the following properties:  
-   `KEYSTORE_PATH`: absolute path to the keystore file  
-   `KEYSTORE_PASSWORD`: password for the keystore  
-   `KEY_ALIAS`: key alias that will be used to sign the app  
-   `KEY_PASSWORD`: key password  
-   **Warning**: keep this file safe and make sure nobody, except you, has access to it.
-4. `$ cd zircle`
-5. Now you can open the project using **[Android Studio](https://developer.android.com/studio/)** or
-   build manually from the command line: `./gradlew assembleRelease`.
+- **Named remote projects** are first-class objects, grouped under their saved server — multiple project roots per SFTP/FTP server, instead of one workspace per server.
+- A full-screen **Servers & Projects** manager: add/edit/delete servers and projects with explicit **Open / Edit / Delete** actions and expandable server cards.
+- A **quick project switcher** in the editor drawer: *Files on this device*, *Remote projects*, server rows, their projects, and a *Manage servers & projects* shortcut.
+- A **Projects** button in the editor toolbar so you can jump back to project management without leaving your work.
+- Open files and projects in **tabs**, and switch projects on demand instead of a persistent side rail that eats editor width.
 
-#### Available flavors
+### Improved SFTP
 
-* `gms`: flavor that includes Google Play dependencies.
-* `foss`: flavor without closed-source libraries. ZinoMX builds and releases this variant.
+- Remote project connection flow reworked: project UUID and server filesystem UUID are kept distinct, so several projects can share one saved server and its credentials.
+- Fixed a bug where Android local-storage permission was required before *any* workspace could open — which blocked SFTP connections on fresh installs. The permission check now applies to the local filesystem only.
+- **Test Connection** in the Add Server flow.
+- Credentials stay server-scoped (never duplicated into project records); imported private keys are stored in the app's internal storage.
+- SFTP, FTP and FTPS backends retained from Squircle CE.
 
-## Translations
+### Other Zircle changes
 
-Open an issue in this repository to propose a translation or correction.
+- **Code formatter** (Tools → Format) with indentation-aware formatting for JSON, HTML, Python, and PHP.
+- Improved PHP/HTML grammar handling (embedded language scopes) and language configuration updates.
+- **Zircle branding**: new launcher icon, splash screen, petroleum/teal UI palette, and the `com.zino.zircle` application identity.
+
+## How it compares to Squircle CE
+
+| Area | Squircle CE | Zircle |
+|------|-------------|--------|
+| Code folding | — | Gutter fold arrows, Fold All / Unfold All, shortcuts, folding setting |
+| Remote projects | One workspace per saved server | Named remote projects, many per server |
+| Project management | Workspace rail / drawer list | Full-screen Servers & Projects manager + quick switcher |
+| SFTP setup | Manual server entry | Test Connection, server-scoped credentials, fresh-install permission fix |
+| Formatting | — | Format tool for JSON, HTML, Python, PHP |
+| Identity | `com.blacksquircle.ui` | `com.zino.zircle` (overridable at build time) |
+| Branding | Squircle CE | Zircle icons, splash, palette |
+
+## Open source
+
+Zircle is **entirely open source**:
+
+- Application code: **Apache License 2.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); upstream Squircle CE copyright notices are retained.
+- Editor engine: the `sora-editor` submodule is Zircle's fork of [Rosemoe/sora-editor](https://github.com/Rosemoe/sora-editor), licensed **LGPL-2.1**.
+- The **foss** build flavor contains **no closed-source libraries** — it is the variant ZinoMX builds and releases. The optional `gms` flavor adds Google Play dependencies for users who want them.
 
 ## Screenshots
 
-<img src="https://git.zino.mx/zinomx/zircle/raw/branch/master/.github/images/repository-screenshots.png">
+<img src=".github/images/repository-screenshots.png" alt="Zircle screenshots">
 
-## License
+## Building from source
 
-```
-Copyright Squircle CE contributors.
+### Requirements
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+- **Android SDK** with platform/build-tools (compileSdk 36); JDK **17**
+- **Gradle 8.13** wrapper (included)
+- At least **4 GB RAM**
+- **Linux** or **macOS** (Windows via [Git Bash](https://gitforwindows.org/))
+- Roughly **1.1 GB** free disk space for a full multi-variant build
 
-   http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-```
-
----
-
-## Local build & sideload notes (Zino MX fork)
-
-> Everything below is specific to this fork and the build machine
-> (`/home/zino/Dev/squircle`, Vultr VPS, Ubuntu, no passwordless sudo).
-> It supplements — not replaces — the upstream build instructions above.
-
-### Toolchain (this machine)
-
-JDK, Android SDK, cmdline-tools and platform-tools live under `~/Dev/toolchains/`:
+### Clone
 
 ```bash
-export JAVA_HOME=/home/zino/Dev/toolchains/jdk-17
-export ANDROID_HOME=/home/zino/Dev/toolchains/android-sdk
-export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$PATH"
+git clone --recursive https://github.com/krypterro/zircle.git zircle
+cd zircle
+# if you forgot --recursive:
+git submodule update --init --recursive --depth=1
 ```
 
-Versions in use: Temurin 17.0.20, Gradle 8.13 wrapper, AGP 8.13.2,
-Kotlin 2.3.0, platform android-36, build-tools 36.0.0, NDK 29.0.14206865.
+### Configure
 
-### Building the release APK
+Create `local.properties` in the repository root (never commit it):
 
-Build the **foss** flavor (release, signed with the local keystore):
+```properties
+sdk.dir=/absolute/path/to/android-sdk
+
+# Optional: signing config for release builds
+KEYSTORE_PATH=/absolute/path/to/keystore.jks
+KEYSTORE_PASSWORD=...
+KEY_ALIAS=...
+KEY_PASSWORD=...
+```
+
+### Build
 
 ```bash
-cd /home/zino/Dev/squircle
-./gradlew :app:assembleFossRelease \
-  -PtargetSdk=35 \
-  -PappId=com.zino.zircle
+./gradlew assembleFossRelease
 ```
 
-Gradle property overrides (added to this fork — see
-`app/build.gradle.kts` and `build-logic/convention/.../ApplicationModulePlugin.kt`):
+Useful overrides (available in this fork):
 
-* `-PtargetSdk=N` — override the target SDK (default 36; use **35** for sideloading).
-* `-PappId=com.example.app` — override the application ID.
+```bash
+# Sideload-friendly target SDK (default is 36)
+./gradlew :app:assembleFossRelease -PtargetSdk=35
+
+# Custom application ID (default: com.zino.zircle)
+./gradlew :app:assembleFossRelease -PappId=com.example.zircle
+```
 
 Output: `app/build/outputs/apk/foss/release/app-foss-release.apk`
 
-### CRITICAL: the package-name gotcha (why `com.blacksquircle.ui` won't sideload)
+Or open the project in [Android Studio](https://developer.android.com/studio/) and run the `foss` configuration.
 
-On Android 15/16 devices, sideloading a build of this app under the original
-package name **`com.blacksquircle.ui` fails with a bare "App not installed"** —
-even with Play Protect, Samsung Auto Blocker and app protection all disabled.
-Root cause: **Play Protect's app-impersonation protection**. The package name
-matches a real app on the Play Store, and the sideload is signed with a
-different key (ours), so the install-time verifier rejects it. There is no
-toggle that disables this on Android 16. F-Droid's client (a package with no
-Play Store counterpart) installs fine on the same phone — that is the control
-that confirms the diagnosis.
+### Flavors
 
-**Fix: build under a different application ID** (no Play Store counterpart),
-e.g. `-PappId=com.zino.zircle`. Same app, same code, installs normally.
-Keep the SAME keystore for future updates — updates must match both the
-package name and the signing certificate.
+| Flavor | Contents |
+|--------|----------|
+| `foss` | No closed-source libraries. ZinoMX builds and releases this variant. |
+| `gms` | Includes Google Play dependencies. |
 
-### Re-sign with all signature schemes (v1+v2+v3)
-
-AGP signs release builds with v2/v3 only. Some installers are pickier; this
-fork re-signs with v1+v2+v3 to match the profile of known-good sideloads
-(e.g. F-Droid APKs). The keystore is `app/keystore.jks` (alias `squircle`,
-`CN=Zircle, OU=ZinoMX`). Passwords are in `local.properties`
-(`KEYSTORE_PATH` there is relative — resolve it as `app/keystore.jks`):
+### Tests
 
 ```bash
-cd /home/zino/Dev/squircle
-KP=$(grep KEYSTORE_PASSWORD local.properties | cut -d= -f2)
-KA=$(grep KEY_ALIAS local.properties | cut -d= -f2)
-KPA=$(grep KEY_PASSWORD local.properties | cut -d= -f2)
-
-apksigner sign \
-  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-  --ks app/keystore.jks --ks-key-alias "$KA" \
-  --ks-pass "pass:$KP" --key-pass "pass:$KPA" \
-  --out Zircle-release-v1v2v3.apk \
-  app/build/outputs/apk/foss/release/app-foss-release.apk
+./gradlew testDebugUnitTest
+# editor-engine folding tests live in the submodule:
+./gradlew :sora-editor:editor:testDebugUnitTest --tests "*CodeFoldManagerTest"
 ```
 
-Note: `apksigner verify --verbose` reports "v1: false" for minSdk >= 24 even
-when v1 is present (it only verifies v1 on older SDKs). Confirm v1 by listing
-`META-INF/*.SF`/`*.RSA` inside the APK.
+Host-specific build, re-signing, APK delivery, and Waydroid test notes: [docs/local-build-notes.md](docs/local-build-notes.md).
 
-### Pre-flight checks that have already been run (and passed)
+## Project structure
 
-```bash
-apksigner verify --print-certs app-foss-release.apk   # valid cert, 2026-2053
-zipalign -c -P 16 -v 4 app-foss-release.apk           # 16 KB page alignment OK
-aapt2 dump badging app-foss-release.apk               # minSdk 24, targetSdk, ABI list
-unzip -l app-foss-release.apk | grep "lib/"           # arm64-v8a + armeabi-v7a (+x86) present
-sha256sum app-foss-release.apk                        # checksum for transfer verification
+```text
+app/                  Application entry point, flavors, manifest
+build-logic/          Convention plugins (SDK versions, module setup)
+core-common/          Shared utilities and extensions
+core-navigation/      Navigation routes and implementation
+core-redux/           State management
+core-ui/              Design system, theme, icons, splash
+feature-editor/       Editor screen, formatter, code editor integration
+feature-explorer/     File tree, workspaces, remote projects manager
+feature-servers/      Saved server connections (SFTP/FTP/FTPS)
+feature-settings/     App and editor settings
+feature-extras/       Git, fonts, themes, shortcuts, terminal
+filesystems/          Local, SFTP, FTP filesystem backends
+sora-editor/          Editor engine submodule (fork with code folding)
 ```
 
-### Sending the APK to a phone (no PC involved)
+## Contributing
 
-```bash
-# stage + serve over HTTP
-cp app-foss-release.apk /tmp/apk-share/
-cd /tmp/apk-share && python3 -m http.server 8080 --bind 0.0.0.0 &
+Issues and pull requests are welcome. Please keep changes focused, include unit tests where practical, and follow the existing module structure and Kotlin style.
 
-# HTTPS tunnel (avoids carrier/HTTP corruption; docker group membership is enough)
-docker run --rm -d --name cf-tunnel --network host \
-  cloudflare/cloudflared tunnel --url http://localhost:8080
-docker logs cf-tunnel | grep -oE "https://[a-z0-9-]+\.trycloudflare\.com" | head -1
-```
+## Credits and license
 
-Always tell the phone-side user to verify the downloaded file size matches
-`ls -l` exactly — truncated downloads have caused false "it still fails"
-reports. Kill the tunnel/server when done.
+- **Zircle** © 2026 ZinoMX — a modified derivative of Squircle CE.
+- **Squircle CE** © Squircle CE contributors, licensed under Apache-2.0.
+- **sora-editor** © Rosemoe and contributors, licensed under LGPL-2.1.
 
-### Headless runtime test (Waydroid on the VPS)
-
-Waydroid container service runs as root via systemd. A Wayland compositor is
-required but none exists headless, so run one:
-
-```bash
-Xvfb :99 -screen 0 1024x1600x24 &
-DISPLAY=:99 weston --backend=x11-backend.so --socket=wayland-0 --idle-time=0 &
-waydroid session start
-waydroid app install <apk>            # or: waydroid app launch com.zino.zircle
-```
-
-adb access to the container (no root needed for the client side):
-
-```bash
-# authorize once: inject the host adb pubkey into the container's data as root via docker
-docker run --rm -v /home/zino/.local/share/waydroid/data:/data \
-  -v /home/zino/.android/adbkey.pub:/adbkey.pub:ro alpine sh -c \
-  'mkdir -p /data/misc/adb && cat /adbkey.pub >> /data/misc/adb/adb_keys'
-adb connect 192.168.240.112:5555     # then: adb shell, screencap, input tap, uiautomator dump
-```
-
-The container is Android 13 (x86_64) — good for install/launch sanity, NOT a
-reproduction of Android 16 phone behavior (which is where the impersonation
-block lives).
-
-### Code folding feature (this fork)
-
-This fork adds code folding to the editor. Changes live in the
-`sora-editor` submodule (fold-aware layout/renderer/touch + `CodeFoldManager`)
-and the app layer (Settings → Editor → Code Folding toggle, Edit menu
-Fold All/Unfold All, shortcuts Ctrl+Shift+[ / Ctrl+Shift+]).
-Unit tests: `:sora-editor:editor:testDebugUnitTest --tests "*CodeFoldManagerTest"`.
-Known v1 limit: folding works in line-break mode; Word Wrap auto-unfolds.
+See [LICENSE](LICENSE), [NOTICE](NOTICE), and [PRIVACY-POLICY.md](PRIVACY-POLICY.md).
